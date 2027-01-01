@@ -1,0 +1,75 @@
+"""FastAPI & CLI verification tests."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from fastapi.testclient import TestClient
+from typer.testing import CliRunner
+
+from causal_uplift_engine.api.app import create_app
+from causal_uplift_engine.benchmarks import evaluate_dataset_snapshot
+from causal_uplift_engine.cli import app as cli_app
+from causal_uplift_engine.data.synthetic import generate_causal_dataset
+
+
+def test_fastapi_endpoints_and_csv_upload() -> None:
+    df = generate_causal_dataset(n=1500, seed=12)
+    snap = evaluate_dataset_snapshot(
+        dataset_id="synthetic",
+        title="Test",
+        subtitle="Test sub",
+        df=df,
+        feature_cols=["recency_days", "history_spend", "engagement_score", "tenure_months"],
+        outcome_col="revenue",
+        pre_outcome_col="pre_outcome",
+        slice_col="platform",
+        default_offer_cost=4.0,
+        n_splits=3,
+        n_bootstrap=15,
+        seed=12,
+    )
+    app = create_app(preload_snapshots={"schema_version": "1.0.0", "datasets": {"synthetic": snap}})
+    client = TestClient(app)
+
+    h = client.get("/health")
+    assert h.status_code == 200
+    assert h.json()["datasets"] == ["synthetic"]
+
+    b = client.get("/api/v1/benchmarks/synthetic")
+    assert b.status_code == 200
+    assert len(b.json()["models"]) >= 6
+
+    sim = client.post(
+        "/api/v1/policy/simulate",
+        json={"dataset_id": "synthetic", "budget_pct": 35, "offer_cost": 5.0},
+    )
+    assert sim.status_code == 200
+    assert "causal_net_profit" in sim.json()
+
+    csv_bytes = df.to_csv(index=False).encode("utf-8")
+    up = client.post(
+        "/api/v1/experiment/analyze",
+        files={"file": ("exp.csv", csv_bytes, "text/csv")},
+        data={
+            "outcome_col": "revenue",
+            "treatment_col": "treatment",
+            "pre_outcome_col": "pre_outcome",
+        },
+    )
+    assert up.status_code == 200
+    assert up.json()["srm"]["passed"] is True
+
+
+def test_cli_analyze_command(tmp_path: Path) -> None:
+    df = generate_causal_dataset(n=1000, seed=9)
+    csv_file = tmp_path / "sample.csv"
+    df.to_csv(csv_file, index=False)
+
+    runner = CliRunner()
+    res = runner.invoke(
+        cli_app,
+        ["analyze", str(csv_file), "--outcome", "revenue", "--pre-outcome", "pre_outcome"],
+    )
+    assert res.exit_code == 0
+    assert "SRM=PASS" in res.stdout

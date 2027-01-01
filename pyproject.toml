@@ -1,0 +1,62 @@
+[project]
+name = "causal-uplift-engine"
+version = "0.1.0"
+description = "Unified A/B Experimentation & Cost-Aware Causal Uplift Decision Engine"
+readme = "README.md"
+authors = [
+    { name = "AAKASH S S", email = "aakash1552005@gmail.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "duckdb>=2.0.1",
+    "fastapi>=0.170.9",
+    "lightgbm>=4.7.0",
+    "numpy>=2.6.0",
+    "pandas>=3.1.2",
+    "pyarrow>=27.0.0",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.4",
+    "python-multipart>=0.0.37",
+    "rich>=15.0.0",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "typer>=0.35.0",
+    "uvicorn>=0.58.0",
+]
+
+[project.scripts]
+causal-engine = "causal_uplift_engine.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.11.26,<0.12.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.29.0",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.8",
+    "ty>=1.5.0",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.coverage.run]
+source = ["causal_uplift_engine"]
+omit = ["*/__init__.py"]
+
+[tool.coverage.report]
+show_missing = true

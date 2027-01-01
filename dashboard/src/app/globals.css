@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid #0a0a0a;
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .editorial-eyebrow {
+    @apply font-body text-[11px] font-medium uppercase tracking-[0.22em] text-atelier-gold-text;
+  }
+
+  .editorial-nav-link {
+    @apply relative cursor-pointer pb-1 font-body text-xs font-medium uppercase tracking-[0.14em] text-atelier-slate transition-colors duration-200 hover:text-atelier-obsidian;
+  }
+
+  .atelier-slider {
+    @apply h-1.5 w-full cursor-pointer appearance-none rounded-full bg-[#DED8CA];
+    accent-color: #0a0a0a;
+  }
+
+  .atelier-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    height: 16px;
+    width: 16px;
+    border-radius: 9999px;
+    background: #c9a84c;
+    border: 2px solid #0a0a0a;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(10, 10, 10, 0.18);
+  }
+
+  .atelier-slider::-moz-range-thumb {
+    height: 16px;
+    width: 16px;
+    border-radius: 9999px;
+    background: #c9a84c;
+    border: 2px solid #0a0a0a;
+    cursor: pointer;
+    box-shadow: 0 1px 2px rgba(10, 10, 10, 0.18);
+  }
+}

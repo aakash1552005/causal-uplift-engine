@@ -1,0 +1,2292 @@
+{
+  "schema_version": "1.0.0",
+  "generated_by": "causal-uplift-engine",
+  "datasets": {
+    "hillstrom": {
+      "dataset_id": "hillstrom",
+      "title": "Hillstrom Retail E-Mail (64,000 Users)",
+      "subtitle": "Real 3-arm randomized e-commerce campaign measuring conversion & spend uplift",
+      "n_rows": 64000,
+      "total_corpus_rows": 64000,
+      "default_offer_cost": 0.65,
+      "slider_config": {
+        "min_cost": 0.1,
+        "max_cost": 1.5,
+        "step_cost": 0.05
+      },
+      "best_model_name": "DR-Learner",
+      "experiment": {
+        "n_total": 64000,
+        "outcome_col": "_scaled_y",
+        "treatment_col": "treatment",
+        "srm": {
+          "passed": true,
+          "chi2_stat": 0.05253125,
+          "p_value": 0.8187158292900825,
+          "total_samples": 64000,
+          "observed_counts": {
+            "0": 21306,
+            "1": 42694
+          },
+          "expected_counts": {
+            "0": 21333.333333333332,
+            "1": 42666.666666666664
+          },
+          "observed_ratios": {
+            "0": 0.33290625,
+            "1": 0.66709375
+          },
+          "expected_ratios": {
+            "0": 0.3333333333333333,
+            "1": 0.6666666666666666
+          },
+          "failing_slices": []
+        },
+        "balance": {
+          "balanced": true,
+          "max_abs_smd": 0.0071,
+          "mean_abs_smd": 0.0049,
+          "ess_ratio": 1.0,
+          "overlap_retained_pct": 100.0,
+          "items": [
+            {
+              "feature": "history",
+              "mean_control": 240.8827,
+              "mean_treated": 242.686,
+              "smd": 0.0071,
+              "abs_smd": 0.0071
+            },
+            {
+              "feature": "mens",
+              "mean_control": 0.5532,
+              "mean_treated": 0.5499,
+              "smd": -0.0066,
+              "abs_smd": 0.0066
+            },
+            {
+              "feature": "womens",
+              "mean_control": 0.5476,
+              "mean_treated": 0.5508,
+              "smd": 0.0063,
+              "abs_smd": 0.0063
+            },
+            {
+              "feature": "recency",
+              "mean_control": 5.7497,
+              "mean_treated": 5.7707,
+              "smd": 0.006,
+              "abs_smd": 0.006
+            },
+            {
+              "feature": "history_log",
+              "mean_control": 5.0048,
+              "mean_treated": 5.0076,
+              "smd": 0.0027,
+              "abs_smd": 0.0027
+            },
+            {
+              "feature": "newbie",
+              "mean_control": 0.502,
+              "mean_treated": 0.5024,
+              "smd": 0.0008,
+              "abs_smd": 0.0008
+            }
+          ]
+        },
+        "raw_estimate": {
+          "method": "raw",
+          "ate": 0.596796,
+          "se": 0.112556,
+          "ci_low": 0.376185,
+          "ci_high": 0.817407,
+          "p_value": 1.1483719230445045e-07,
+          "raw_se": 0.112556,
+          "variance_reduction_pct": 0.0,
+          "sample_size_savings_pct": 0.0,
+          "significant": true
+        },
+        "cuped": {
+          "method": "cuped",
+          "ate": 0.594496,
+          "se": 0.112539,
+          "ci_low": 0.373919,
+          "ci_high": 0.815072,
+          "p_value": 1.2783642965127779e-07,
+          "raw_se": 0.112556,
+          "variance_reduction_pct": 0.03,
+          "sample_size_savings_pct": 0.03,
+          "significant": true
+        },
+        "cupac": {
+          "method": "cupac",
+          "ate": 0.59438,
+          "se": 0.112542,
+          "ci_low": 0.373798,
+          "ci_high": 0.814962,
+          "p_value": 1.2865440874780577e-07,
+          "raw_se": 0.112556,
+          "variance_reduction_pct": 0.03,
+          "sample_size_savings_pct": 0.03,
+          "significant": true
+        },
+        "sequential": {
+          "n_total": 64000,
+          "n_control": 21306,
+          "n_treated": 42694,
+          "ate": 0.596796,
+          "se": 0.11256,
+          "naive_p_value": 1.1483719230445045e-07,
+          "naive_significant": true,
+          "msprt_lambda": 41885.2196,
+          "always_valid_p_value": 2.387477036330778e-05,
+          "ci_low": 0.194083,
+          "ci_high": 0.999509,
+          "significant": true
+        },
+        "recommended_daily_days_saved_pct": 0.03
+      },
+      "corrupted_srm_demo": {
+        "corrupted_slice_col": "channel",
+        "corrupted_slice_val": "Multichannel",
+        "report": {
+          "passed": false,
+          "chi2_stat": 17.25399519615693,
+          "p_value": 3.270092072894604e-05,
+          "total_samples": 62450,
+          "observed_counts": {
+            "0": 21306,
+            "1": 41144
+          },
+          "expected_counts": {
+            "0": 20816.666666666664,
+            "1": 41633.33333333333
+          },
+          "observed_ratios": {
+            "0": 0.34116893514811847,
+            "1": 0.6588310648518815
+          },
+          "expected_ratios": {
+            "0": 0.3333333333333333,
+            "1": 0.6666666666666666
+          },
+          "failing_slices": [
+            {
+              "column": "channel",
+              "segment_value": "Multichannel",
+              "observed_counts": {
+                "0": 2606,
+                "1": 3606
+              },
+              "expected_ratios": {
+                "0": 0.3333333333333333,
+                "1": 0.6666666666666666
+              },
+              "chi2_stat": 207.60109465550548,
+              "p_value": 4.584088209052737e-47,
+              "adjusted_p_value": 1.3752264627158212e-46,
+              "passed": false
+            }
+          ]
+        }
+      },
+      "aa_peeking_trajectory": {
+        "alpha": 0.05,
+        "points": [
+          {
+            "step_n": 150,
+            "ate": 0.055032,
+            "naive_p_value": 0.7378130124289789,
+            "naive_significant": false,
+            "msprt_lambda": 0.6258,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.497593,
+            "ci_high": 0.607656
+          },
+          {
+            "step_n": 300,
+            "ate": -0.10006,
+            "naive_p_value": 0.37797645454617124,
+            "naive_significant": false,
+            "msprt_lambda": 0.6257,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.453261,
+            "ci_high": 0.25314
+          },
+          {
+            "step_n": 450,
+            "ate": -0.112871,
+            "naive_p_value": 0.2185235139449788,
+            "naive_significant": false,
+            "msprt_lambda": 0.7377,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.393268,
+            "ci_high": 0.167526
+          },
+          {
+            "step_n": 600,
+            "ate": -0.094998,
+            "naive_p_value": 0.24026535737776705,
+            "naive_significant": false,
+            "msprt_lambda": 0.6297,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.341164,
+            "ci_high": 0.151168
+          },
+          {
+            "step_n": 750,
+            "ate": -0.096232,
+            "naive_p_value": 0.18714807666240524,
+            "naive_significant": false,
+            "msprt_lambda": 0.6802,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.318138,
+            "ci_high": 0.125673
+          },
+          {
+            "step_n": 900,
+            "ate": -0.145059,
+            "naive_p_value": 0.03079597453640614,
+            "naive_significant": true,
+            "msprt_lambda": 2.4282,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.349487,
+            "ci_high": 0.059369
+          },
+          {
+            "step_n": 1050,
+            "ate": -0.103067,
+            "naive_p_value": 0.0957098877429487,
+            "naive_significant": false,
+            "msprt_lambda": 0.9643,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.291887,
+            "ci_high": 0.085754
+          },
+          {
+            "step_n": 1200,
+            "ate": -0.072687,
+            "naive_p_value": 0.20338272951753905,
+            "naive_significant": false,
+            "msprt_lambda": 0.533,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.2476,
+            "ci_high": 0.102227
+          },
+          {
+            "step_n": 1350,
+            "ate": -0.034185,
+            "naive_p_value": 0.526268234377037,
+            "naive_significant": false,
+            "msprt_lambda": 0.2862,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.199768,
+            "ci_high": 0.131399
+          },
+          {
+            "step_n": 1500,
+            "ate": -0.016178,
+            "naive_p_value": 0.7521861113840383,
+            "naive_significant": false,
+            "msprt_lambda": 0.2365,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.17387,
+            "ci_high": 0.141513
+          },
+          {
+            "step_n": 1650,
+            "ate": 0.015418,
+            "naive_p_value": 0.7542230407543694,
+            "naive_significant": false,
+            "msprt_lambda": 0.2256,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.136556,
+            "ci_high": 0.167392
+          },
+          {
+            "step_n": 1800,
+            "ate": 0.008315,
+            "naive_p_value": 0.8594322475879268,
+            "naive_significant": false,
+            "msprt_lambda": 0.2098,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.136938,
+            "ci_high": 0.153568
+          },
+          {
+            "step_n": 1950,
+            "ate": 0.007161,
+            "naive_p_value": 0.8751827542246243,
+            "naive_significant": false,
+            "msprt_lambda": 0.2013,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.134221,
+            "ci_high": 0.148542
+          },
+          {
+            "step_n": 2100,
+            "ate": -0.00387,
+            "naive_p_value": 0.9302028819332844,
+            "naive_significant": false,
+            "msprt_lambda": 0.1928,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.141224,
+            "ci_high": 0.133484
+          },
+          {
+            "step_n": 2250,
+            "ate": 0.007275,
+            "naive_p_value": 0.8639399405907321,
+            "naive_significant": false,
+            "msprt_lambda": 0.1884,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.124996,
+            "ci_high": 0.139545
+          },
+          {
+            "step_n": 2400,
+            "ate": 0.004521,
+            "naive_p_value": 0.9125407482869076,
+            "naive_significant": false,
+            "msprt_lambda": 0.1812,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.12401,
+            "ci_high": 0.133052
+          }
+        ]
+      },
+      "models": [
+        {
+          "model_name": "DR-Learner",
+          "qini": 0.057751,
+          "qini_ci_low": -0.031369,
+          "qini_ci_high": 0.09018,
+          "auuc": 0.355898,
+          "aucc": 0.030898,
+          "erupt_net_value": 1593.49,
+          "decile_calibration_mae": 0.6704,
+          "pehe": null
+        },
+        {
+          "model_name": "S-Learner",
+          "qini": 0.057624,
+          "qini_ci_low": -0.002593,
+          "qini_ci_high": 0.103532,
+          "auuc": 0.356162,
+          "aucc": 0.031162,
+          "erupt_net_value": 3306.1,
+          "decile_calibration_mae": 0.5074,
+          "pehe": null
+        },
+        {
+          "model_name": "X-Learner",
+          "qini": 0.050924,
+          "qini_ci_low": 0.005957,
+          "qini_ci_high": 0.122363,
+          "auuc": 0.349003,
+          "aucc": 0.024003,
+          "erupt_net_value": 1520.65,
+          "decile_calibration_mae": 0.9452,
+          "pehe": null
+        },
+        {
+          "model_name": "DML (R-Learner)",
+          "qini": 0.042753,
+          "qini_ci_low": -0.045084,
+          "qini_ci_high": 0.080926,
+          "auuc": 0.341545,
+          "aucc": 0.016545,
+          "erupt_net_value": 2336.96,
+          "decile_calibration_mae": 0.6353,
+          "pehe": null
+        },
+        {
+          "model_name": "T-Learner",
+          "qini": 0.021373,
+          "qini_ci_low": -0.053554,
+          "qini_ci_high": 0.083198,
+          "auuc": 0.319797,
+          "aucc": -0.005203,
+          "erupt_net_value": -462.83,
+          "decile_calibration_mae": 1.2599,
+          "pehe": null
+        },
+        {
+          "model_name": "Causal Forest",
+          "qini": 0.01934,
+          "qini_ci_low": -0.033532,
+          "qini_ci_high": 0.074914,
+          "auuc": 0.317305,
+          "aucc": -0.007695,
+          "erupt_net_value": 2931.25,
+          "decile_calibration_mae": 0.2971,
+          "pehe": null
+        },
+        {
+          "model_name": "Churn ML Baseline",
+          "qini": -0.000654,
+          "qini_ci_low": -0.061436,
+          "qini_ci_high": 0.064307,
+          "auuc": 0.297727,
+          "aucc": -0.027273,
+          "erupt_net_value": -1833.07,
+          "decile_calibration_mae": 0.6425,
+          "pehe": null
+        }
+      ],
+      "budget_grid": [
+        {
+          "budget_pct": 5,
+          "targeted_count": 3200,
+          "causal_gross_uplift": 921.17,
+          "churn_gross_uplift": 2999.74,
+          "causal_net_profit": -1158.83,
+          "churn_ml_net_profit": 919.74,
+          "random_net_profit": -177.24,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 10,
+          "targeted_count": 6400,
+          "causal_gross_uplift": 4685.31,
+          "churn_gross_uplift": 2102.04,
+          "causal_net_profit": 525.31,
+          "churn_ml_net_profit": -2057.96,
+          "random_net_profit": -354.47,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 15,
+          "targeted_count": 9600,
+          "causal_gross_uplift": 8099.78,
+          "churn_gross_uplift": 5589.34,
+          "causal_net_profit": 1859.78,
+          "churn_ml_net_profit": -650.66,
+          "random_net_profit": -531.71,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 20,
+          "targeted_count": 12800,
+          "causal_gross_uplift": 9675.75,
+          "churn_gross_uplift": 6772.61,
+          "causal_net_profit": 1355.75,
+          "churn_ml_net_profit": -1547.39,
+          "random_net_profit": -708.95,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 25,
+          "targeted_count": 16000,
+          "causal_gross_uplift": 12381.9,
+          "churn_gross_uplift": 8125.67,
+          "causal_net_profit": 1981.9,
+          "churn_ml_net_profit": -2274.33,
+          "random_net_profit": -886.18,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 30,
+          "targeted_count": 19200,
+          "causal_gross_uplift": 14912.0,
+          "churn_gross_uplift": 8918.83,
+          "causal_net_profit": 2432.0,
+          "churn_ml_net_profit": -3561.17,
+          "random_net_profit": -1063.42,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 35,
+          "targeted_count": 22400,
+          "causal_gross_uplift": 15909.32,
+          "churn_gross_uplift": 15043.83,
+          "causal_net_profit": 1349.32,
+          "churn_ml_net_profit": 483.83,
+          "random_net_profit": -1240.66,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 40,
+          "targeted_count": 25600,
+          "causal_gross_uplift": 17523.53,
+          "churn_gross_uplift": 14760.11,
+          "causal_net_profit": 883.53,
+          "churn_ml_net_profit": -1879.89,
+          "random_net_profit": -1417.89,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 45,
+          "targeted_count": 28800,
+          "causal_gross_uplift": 23515.46,
+          "churn_gross_uplift": 15618.1,
+          "causal_net_profit": 4795.46,
+          "churn_ml_net_profit": -3101.9,
+          "random_net_profit": -1595.13,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 50,
+          "targeted_count": 32000,
+          "causal_gross_uplift": 26413.85,
+          "churn_gross_uplift": 17330.41,
+          "causal_net_profit": 5613.85,
+          "churn_ml_net_profit": -3469.59,
+          "random_net_profit": -1772.37,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 55,
+          "targeted_count": 35200,
+          "causal_gross_uplift": 25091.24,
+          "churn_gross_uplift": 21996.13,
+          "causal_net_profit": 2211.24,
+          "churn_ml_net_profit": -883.87,
+          "random_net_profit": -1949.6,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 60,
+          "targeted_count": 38400,
+          "causal_gross_uplift": 28243.57,
+          "churn_gross_uplift": 23311.22,
+          "causal_net_profit": 3283.57,
+          "churn_ml_net_profit": -1648.78,
+          "random_net_profit": -2126.84,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 65,
+          "targeted_count": 41600,
+          "causal_gross_uplift": 31784.66,
+          "churn_gross_uplift": 24805.69,
+          "causal_net_profit": 4744.66,
+          "churn_ml_net_profit": -2234.31,
+          "random_net_profit": -2304.08,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 70,
+          "targeted_count": 44800,
+          "causal_gross_uplift": 33521.08,
+          "churn_gross_uplift": 29085.24,
+          "causal_net_profit": 4401.08,
+          "churn_ml_net_profit": -34.76,
+          "random_net_profit": -2481.31,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 75,
+          "targeted_count": 48000,
+          "causal_gross_uplift": 35849.84,
+          "churn_gross_uplift": 30249.59,
+          "causal_net_profit": 4649.84,
+          "churn_ml_net_profit": -950.41,
+          "random_net_profit": -2658.55,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 80,
+          "targeted_count": 51200,
+          "causal_gross_uplift": 39367.35,
+          "churn_gross_uplift": 33633.49,
+          "causal_net_profit": 6087.35,
+          "churn_ml_net_profit": 353.49,
+          "random_net_profit": -2835.78,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 85,
+          "targeted_count": 54400,
+          "causal_gross_uplift": 38152.24,
+          "churn_gross_uplift": 32600.58,
+          "causal_net_profit": 2792.24,
+          "churn_ml_net_profit": -2759.42,
+          "random_net_profit": -3013.02,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 90,
+          "targeted_count": 57600,
+          "causal_gross_uplift": 37204.09,
+          "churn_gross_uplift": 35340.15,
+          "causal_net_profit": -235.91,
+          "churn_ml_net_profit": -2099.85,
+          "random_net_profit": -3190.26,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 95,
+          "targeted_count": 60800,
+          "causal_gross_uplift": 37635.76,
+          "churn_gross_uplift": 37538.03,
+          "causal_net_profit": -1884.24,
+          "churn_ml_net_profit": -1981.97,
+          "random_net_profit": -3367.49,
+          "treat_all_net_profit": -3544.73
+        },
+        {
+          "budget_pct": 100,
+          "targeted_count": 64000,
+          "causal_gross_uplift": 38055.27,
+          "churn_gross_uplift": 38055.27,
+          "causal_net_profit": -3544.73,
+          "churn_ml_net_profit": -3544.73,
+          "random_net_profit": -3544.73,
+          "treat_all_net_profit": -3544.73
+        }
+      ],
+      "deciles": [
+        {
+          "decile": 1,
+          "label": "D1",
+          "predicted_uplift": 2.63984,
+          "observed_uplift": 0.78115,
+          "count": 6400
+        },
+        {
+          "decile": 2,
+          "label": "D2",
+          "predicted_uplift": 1.25314,
+          "observed_uplift": 0.75277,
+          "count": 6400
+        },
+        {
+          "decile": 3,
+          "label": "D3",
+          "predicted_uplift": 0.96814,
+          "observed_uplift": 0.78682,
+          "count": 6400
+        },
+        {
+          "decile": 4,
+          "label": "D4",
+          "predicted_uplift": 0.77184,
+          "observed_uplift": 0.39222,
+          "count": 6400
+        },
+        {
+          "decile": 5,
+          "label": "D5",
+          "predicted_uplift": 0.62199,
+          "observed_uplift": 1.34842,
+          "count": 6400
+        },
+        {
+          "decile": 6,
+          "label": "D6",
+          "predicted_uplift": 0.49118,
+          "observed_uplift": 0.27122,
+          "count": 6400
+        },
+        {
+          "decile": 7,
+          "label": "D7",
+          "predicted_uplift": 0.36811,
+          "observed_uplift": 0.80965,
+          "count": 6400
+        },
+        {
+          "decile": 8,
+          "label": "D8",
+          "predicted_uplift": 0.21742,
+          "observed_uplift": 0.85824,
+          "count": 6400
+        },
+        {
+          "decile": 9,
+          "label": "D9",
+          "predicted_uplift": -0.02502,
+          "observed_uplift": -0.31534,
+          "count": 6400
+        },
+        {
+          "decile": 10,
+          "label": "D10",
+          "predicted_uplift": -1.20673,
+          "observed_uplift": 0.25823,
+          "count": 6400
+        }
+      ],
+      "quadrants": {
+        "persuadables_pct": 34.0,
+        "sure_things_pct": 27.1,
+        "lost_causes_pct": 26.9,
+        "sleeping_dogs_pct": 12.0,
+        "sleeping_dogs_count": 7677
+      },
+      "refutation": {
+        "tests": [
+          {
+            "test_name": "Placebo Treatment Permutation",
+            "estimated_effect": 0.5946,
+            "refuted_effect": 0.1569,
+            "p_value": 0.2062,
+            "passed": true,
+            "summary": "Shuffled treatment collapses causal signal near zero."
+          },
+          {
+            "test_name": "Random Common Cause Injection",
+            "estimated_effect": 0.5946,
+            "refuted_effect": 0.6089,
+            "p_value": 0.93,
+            "passed": true,
+            "summary": "Adding random noise covariates leaves doubly-robust ATE stable."
+          },
+          {
+            "test_name": "80% Data Subset Stability",
+            "estimated_effect": 0.5946,
+            "refuted_effect": 0.5631,
+            "p_value": 0.8529,
+            "passed": true,
+            "summary": "Effect estimate holds consistently on random 80% subsample."
+          }
+        ],
+        "sensitivity": {
+          "robustness_value_rv": 0.02,
+          "robustness_value_alpha": 0.0124,
+          "max_confounding_before_flip_pct": 2.0,
+          "interpretation": "An unobserved confounder would need to explain at least 2.0% of residual variance in BOTH treatment & outcome to drive causal effect to zero (net ATE after cost = -0.06)."
+        }
+      },
+      "policy_rules": {
+        "sql_where_clause": "(history <= 475.71 AND history_log <= 4.00 AND recency <= 4.50) OR\n  (history > 475.71 AND channel_phone <= 0.50 AND history_log <= 6.87) OR\n  (history > 475.71 AND channel_phone <= 0.50 AND history_log > 6.87) OR\n  (history > 475.71 AND channel_phone > 0.50 AND history_log <= 6.57)",
+        "rule_lines": [
+          "TREAT IF history <= 475.71 AND history_log <= 4.00 AND recency <= 4.50  [avg net lift: +$0.63/user, n=4413]",
+          "TREAT IF history > 475.71 AND channel_phone <= 0.50 AND history_log <= 6.87  [avg net lift: +$0.65/user, n=5188]",
+          "TREAT IF history > 475.71 AND channel_phone <= 0.50 AND history_log > 6.87  [avg net lift: +$2.25/user, n=1066]",
+          "TREAT IF history > 475.71 AND channel_phone > 0.50 AND history_log <= 6.57  [avg net lift: +$0.41/user, n=1590]"
+        ],
+        "predicted_policy_value": 9238.54,
+        "sleeping_dogs_blocked": 36495
+      },
+      "extra_meta": {
+        "multi_arm_allocation": {
+          "total_users": 64000,
+          "budget_cap_usd": 16000.0,
+          "spent_usd": 15999.95,
+          "holdout_no_email": 30449,
+          "assigned_mens_email": 24531,
+          "assigned_womens_email": 9020
+        }
+      }
+    },
+    "synthetic": {
+      "dataset_id": "synthetic",
+      "title": "Retention Stress-Test Cohort (12,000 Users)",
+      "subtitle": "Known-truth simulation with Persuadables, Sure Things, and -25% Sleeping Dogs",
+      "n_rows": 12000,
+      "total_corpus_rows": 12000,
+      "default_offer_cost": 6.0,
+      "slider_config": {
+        "min_cost": 1.0,
+        "max_cost": 15.0,
+        "step_cost": 0.5
+      },
+      "best_model_name": "DR-Learner",
+      "experiment": {
+        "n_total": 12000,
+        "outcome_col": "_scaled_y",
+        "treatment_col": "treatment",
+        "srm": {
+          "passed": true,
+          "chi2_stat": 1.1213333333333333,
+          "p_value": 0.28963153386329593,
+          "total_samples": 12000,
+          "observed_counts": {
+            "0": 6058,
+            "1": 5942
+          },
+          "expected_counts": {
+            "0": 6000.0,
+            "1": 6000.0
+          },
+          "observed_ratios": {
+            "0": 0.5048333333333334,
+            "1": 0.49516666666666664
+          },
+          "expected_ratios": {
+            "0": 0.5,
+            "1": 0.5
+          },
+          "failing_slices": []
+        },
+        "balance": {
+          "balanced": true,
+          "max_abs_smd": 0.0419,
+          "mean_abs_smd": 0.0167,
+          "ess_ratio": 0.9995,
+          "overlap_retained_pct": 100.0,
+          "items": [
+            {
+              "feature": "recency_days",
+              "mean_control": 44.0632,
+              "mean_treated": 42.8917,
+              "smd": -0.0419,
+              "abs_smd": 0.0419
+            },
+            {
+              "feature": "engagement_score",
+              "mean_control": 0.4652,
+              "mean_treated": 0.4678,
+              "smd": 0.0125,
+              "abs_smd": 0.0125
+            },
+            {
+              "feature": "tenure_months",
+              "mean_control": 30.4983,
+              "mean_treated": 30.6106,
+              "smd": 0.0064,
+              "abs_smd": 0.0064
+            },
+            {
+              "feature": "history_spend",
+              "mean_control": 162.3641,
+              "mean_treated": 163.1883,
+              "smd": 0.0058,
+              "abs_smd": 0.0058
+            }
+          ]
+        },
+        "raw_estimate": {
+          "method": "raw",
+          "ate": 8.341195,
+          "se": 0.698358,
+          "ci_low": 6.972299,
+          "ci_high": 9.710091,
+          "p_value": 1.075656501937983e-32,
+          "raw_se": 0.698358,
+          "variance_reduction_pct": 0.0,
+          "sample_size_savings_pct": 0.0,
+          "significant": true
+        },
+        "cuped": {
+          "method": "cuped",
+          "ate": 8.018017,
+          "se": 0.658435,
+          "ci_low": 6.727378,
+          "ci_high": 9.308656,
+          "p_value": 6.519758456241782e-34,
+          "raw_se": 0.698358,
+          "variance_reduction_pct": 11.11,
+          "sample_size_savings_pct": 11.11,
+          "significant": true
+        },
+        "cupac": {
+          "method": "cupac",
+          "ate": 8.025935,
+          "se": 0.604669,
+          "ci_low": 6.840684,
+          "ci_high": 9.211185,
+          "p_value": 6.375890480279598e-40,
+          "raw_se": 0.698358,
+          "variance_reduction_pct": 25.03,
+          "sample_size_savings_pct": 25.03,
+          "significant": true
+        },
+        "sequential": {
+          "n_total": 12000,
+          "n_control": 6058,
+          "n_treated": 5942,
+          "ate": 8.341195,
+          "se": 0.698474,
+          "naive_p_value": 1.075656501937983e-32,
+          "naive_significant": true,
+          "msprt_lambda": 4.712258495436684e+29,
+          "always_valid_p_value": 2.122124669027373e-30,
+          "ci_low": 6.016219,
+          "ci_high": 10.666172,
+          "significant": true
+        },
+        "recommended_daily_days_saved_pct": 25.03
+      },
+      "corrupted_srm_demo": {
+        "corrupted_slice_col": "platform",
+        "corrupted_slice_val": "ios_safari",
+        "report": {
+          "passed": false,
+          "chi2_stat": 18.803571428571427,
+          "p_value": 1.4489554569728333e-05,
+          "total_samples": 11648,
+          "observed_counts": {
+            "0": 6058,
+            "1": 5590
+          },
+          "expected_counts": {
+            "0": 5824.0,
+            "1": 5824.0
+          },
+          "observed_ratios": {
+            "0": 0.5200892857142857,
+            "1": 0.4799107142857143
+          },
+          "expected_ratios": {
+            "0": 0.5,
+            "1": 0.5
+          },
+          "failing_slices": [
+            {
+              "column": "platform",
+              "segment_value": "ios_safari",
+              "observed_counts": {
+                "0": 1252,
+                "1": 802
+              },
+              "expected_ratios": {
+                "0": 0.5,
+                "1": 0.5
+              },
+              "chi2_stat": 98.58812074001948,
+              "p_value": 3.108785125883369e-23,
+              "adjusted_p_value": 9.326355377650107e-23,
+              "passed": false
+            }
+          ]
+        }
+      },
+      "aa_peeking_trajectory": {
+        "alpha": 0.05,
+        "points": [
+          {
+            "step_n": 150,
+            "ate": 0.055032,
+            "naive_p_value": 0.7378130124289789,
+            "naive_significant": false,
+            "msprt_lambda": 0.6258,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.497593,
+            "ci_high": 0.607656
+          },
+          {
+            "step_n": 300,
+            "ate": -0.10006,
+            "naive_p_value": 0.37797645454617124,
+            "naive_significant": false,
+            "msprt_lambda": 0.6257,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.453261,
+            "ci_high": 0.25314
+          },
+          {
+            "step_n": 450,
+            "ate": -0.112871,
+            "naive_p_value": 0.2185235139449788,
+            "naive_significant": false,
+            "msprt_lambda": 0.7377,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.393268,
+            "ci_high": 0.167526
+          },
+          {
+            "step_n": 600,
+            "ate": -0.094998,
+            "naive_p_value": 0.24026535737776705,
+            "naive_significant": false,
+            "msprt_lambda": 0.6297,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.341164,
+            "ci_high": 0.151168
+          },
+          {
+            "step_n": 750,
+            "ate": -0.096232,
+            "naive_p_value": 0.18714807666240524,
+            "naive_significant": false,
+            "msprt_lambda": 0.6802,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.318138,
+            "ci_high": 0.125673
+          },
+          {
+            "step_n": 900,
+            "ate": -0.145059,
+            "naive_p_value": 0.03079597453640614,
+            "naive_significant": true,
+            "msprt_lambda": 2.4282,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.349487,
+            "ci_high": 0.059369
+          },
+          {
+            "step_n": 1050,
+            "ate": -0.103067,
+            "naive_p_value": 0.0957098877429487,
+            "naive_significant": false,
+            "msprt_lambda": 0.9643,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.291887,
+            "ci_high": 0.085754
+          },
+          {
+            "step_n": 1200,
+            "ate": -0.072687,
+            "naive_p_value": 0.20338272951753905,
+            "naive_significant": false,
+            "msprt_lambda": 0.533,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.2476,
+            "ci_high": 0.102227
+          },
+          {
+            "step_n": 1350,
+            "ate": -0.034185,
+            "naive_p_value": 0.526268234377037,
+            "naive_significant": false,
+            "msprt_lambda": 0.2862,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.199768,
+            "ci_high": 0.131399
+          },
+          {
+            "step_n": 1500,
+            "ate": -0.016178,
+            "naive_p_value": 0.7521861113840383,
+            "naive_significant": false,
+            "msprt_lambda": 0.2365,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.17387,
+            "ci_high": 0.141513
+          },
+          {
+            "step_n": 1650,
+            "ate": 0.015418,
+            "naive_p_value": 0.7542230407543694,
+            "naive_significant": false,
+            "msprt_lambda": 0.2256,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.136556,
+            "ci_high": 0.167392
+          },
+          {
+            "step_n": 1800,
+            "ate": 0.008315,
+            "naive_p_value": 0.8594322475879268,
+            "naive_significant": false,
+            "msprt_lambda": 0.2098,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.136938,
+            "ci_high": 0.153568
+          },
+          {
+            "step_n": 1950,
+            "ate": 0.007161,
+            "naive_p_value": 0.8751827542246243,
+            "naive_significant": false,
+            "msprt_lambda": 0.2013,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.134221,
+            "ci_high": 0.148542
+          },
+          {
+            "step_n": 2100,
+            "ate": -0.00387,
+            "naive_p_value": 0.9302028819332844,
+            "naive_significant": false,
+            "msprt_lambda": 0.1928,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.141224,
+            "ci_high": 0.133484
+          },
+          {
+            "step_n": 2250,
+            "ate": 0.007275,
+            "naive_p_value": 0.8639399405907321,
+            "naive_significant": false,
+            "msprt_lambda": 0.1884,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.124996,
+            "ci_high": 0.139545
+          },
+          {
+            "step_n": 2400,
+            "ate": 0.004521,
+            "naive_p_value": 0.9125407482869076,
+            "naive_significant": false,
+            "msprt_lambda": 0.1812,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.12401,
+            "ci_high": 0.133052
+          }
+        ]
+      },
+      "models": [
+        {
+          "model_name": "DR-Learner",
+          "qini": 3.263602,
+          "qini_ci_low": 2.806022,
+          "qini_ci_high": 3.560043,
+          "auuc": 7.422542,
+          "aucc": 4.422542,
+          "erupt_net_value": 72623.53,
+          "decile_calibration_mae": 1.3799,
+          "pehe": 7.6101
+        },
+        {
+          "model_name": "S-Learner",
+          "qini": 3.204269,
+          "qini_ci_low": 2.749809,
+          "qini_ci_high": 3.507913,
+          "auuc": 7.376581,
+          "aucc": 4.376581,
+          "erupt_net_value": 74425.36,
+          "decile_calibration_mae": 2.6104,
+          "pehe": 7.62
+        },
+        {
+          "model_name": "Causal Forest",
+          "qini": 3.202378,
+          "qini_ci_low": 2.685963,
+          "qini_ci_high": 3.475585,
+          "auuc": 7.352675,
+          "aucc": 4.352675,
+          "erupt_net_value": 78028.7,
+          "decile_calibration_mae": 1.967,
+          "pehe": 6.9592
+        },
+        {
+          "model_name": "DML (R-Learner)",
+          "qini": 3.125268,
+          "qini_ci_low": 2.661658,
+          "qini_ci_high": 3.481372,
+          "auuc": 7.285896,
+          "aucc": 4.285896,
+          "erupt_net_value": 72879.75,
+          "decile_calibration_mae": 1.5945,
+          "pehe": 7.5456
+        },
+        {
+          "model_name": "X-Learner",
+          "qini": 3.038204,
+          "qini_ci_low": 2.58651,
+          "qini_ci_high": 3.369257,
+          "auuc": 7.203148,
+          "aucc": 4.203148,
+          "erupt_net_value": 66594.16,
+          "decile_calibration_mae": 2.5537,
+          "pehe": 8.9139
+        },
+        {
+          "model_name": "T-Learner",
+          "qini": 2.969244,
+          "qini_ci_low": 2.460993,
+          "qini_ci_high": 3.318835,
+          "auuc": 7.143577,
+          "aucc": 4.143577,
+          "erupt_net_value": 64896.68,
+          "decile_calibration_mae": 4.17,
+          "pehe": 11.5302
+        },
+        {
+          "model_name": "Churn ML Baseline",
+          "qini": 0.728952,
+          "qini_ci_low": 0.445424,
+          "qini_ci_high": 1.168896,
+          "auuc": 4.884373,
+          "aucc": 1.884373,
+          "erupt_net_value": 37024.53,
+          "decile_calibration_mae": 17.0066,
+          "pehe": null
+        }
+      ],
+      "budget_grid": [
+        {
+          "budget_pct": 5,
+          "targeted_count": 600,
+          "causal_gross_uplift": 13489.92,
+          "churn_gross_uplift": 1115.65,
+          "causal_net_profit": 9889.92,
+          "churn_ml_net_profit": -2484.35,
+          "random_net_profit": 1437.67,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 10,
+          "targeted_count": 1200,
+          "causal_gross_uplift": 31161.29,
+          "churn_gross_uplift": 4745.34,
+          "causal_net_profit": 23961.29,
+          "churn_ml_net_profit": -2454.66,
+          "random_net_profit": 2875.35,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 15,
+          "targeted_count": 1800,
+          "causal_gross_uplift": 43310.64,
+          "churn_gross_uplift": 6905.32,
+          "causal_net_profit": 32510.64,
+          "churn_ml_net_profit": -3894.68,
+          "random_net_profit": 4313.02,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 20,
+          "targeted_count": 2400,
+          "causal_gross_uplift": 54616.97,
+          "churn_gross_uplift": 14378.02,
+          "causal_net_profit": 40216.97,
+          "churn_ml_net_profit": -21.98,
+          "random_net_profit": 5750.69,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 25,
+          "targeted_count": 3000,
+          "causal_gross_uplift": 65763.58,
+          "churn_gross_uplift": 24986.31,
+          "causal_net_profit": 47763.58,
+          "churn_ml_net_profit": 6986.31,
+          "random_net_profit": 7188.37,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 30,
+          "targeted_count": 3600,
+          "causal_gross_uplift": 76123.88,
+          "churn_gross_uplift": 33758.3,
+          "causal_net_profit": 54523.88,
+          "churn_ml_net_profit": 12158.3,
+          "random_net_profit": 8626.04,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 35,
+          "targeted_count": 4200,
+          "causal_gross_uplift": 85936.13,
+          "churn_gross_uplift": 40700.85,
+          "causal_net_profit": 60736.13,
+          "churn_ml_net_profit": 15500.85,
+          "random_net_profit": 10063.71,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 40,
+          "targeted_count": 4800,
+          "causal_gross_uplift": 93383.65,
+          "churn_gross_uplift": 46806.18,
+          "causal_net_profit": 64583.65,
+          "churn_ml_net_profit": 18006.18,
+          "random_net_profit": 11501.39,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 45,
+          "targeted_count": 5400,
+          "causal_gross_uplift": 100952.02,
+          "churn_gross_uplift": 55894.15,
+          "causal_net_profit": 68552.02,
+          "churn_ml_net_profit": 23494.15,
+          "random_net_profit": 12939.06,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 50,
+          "targeted_count": 6000,
+          "causal_gross_uplift": 109315.17,
+          "churn_gross_uplift": 63239.88,
+          "causal_net_profit": 73315.17,
+          "churn_ml_net_profit": 27239.88,
+          "random_net_profit": 14376.73,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 55,
+          "targeted_count": 6600,
+          "causal_gross_uplift": 114799.25,
+          "churn_gross_uplift": 71368.42,
+          "causal_net_profit": 75199.25,
+          "churn_ml_net_profit": 31768.42,
+          "random_net_profit": 15814.4,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 60,
+          "targeted_count": 7200,
+          "causal_gross_uplift": 120090.1,
+          "churn_gross_uplift": 80252.86,
+          "causal_net_profit": 76890.1,
+          "churn_ml_net_profit": 37052.86,
+          "random_net_profit": 17252.08,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 65,
+          "targeted_count": 7800,
+          "causal_gross_uplift": 122071.55,
+          "churn_gross_uplift": 89657.39,
+          "causal_net_profit": 75271.55,
+          "churn_ml_net_profit": 42857.39,
+          "random_net_profit": 18689.75,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 70,
+          "targeted_count": 8400,
+          "causal_gross_uplift": 121784.06,
+          "churn_gross_uplift": 97879.94,
+          "causal_net_profit": 71384.06,
+          "churn_ml_net_profit": 47479.94,
+          "random_net_profit": 20127.42,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 75,
+          "targeted_count": 9000,
+          "causal_gross_uplift": 122439.2,
+          "churn_gross_uplift": 101988.3,
+          "causal_net_profit": 68439.2,
+          "churn_ml_net_profit": 47988.3,
+          "random_net_profit": 21565.1,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 80,
+          "targeted_count": 9600,
+          "causal_gross_uplift": 121775.77,
+          "churn_gross_uplift": 102954.97,
+          "causal_net_profit": 64175.77,
+          "churn_ml_net_profit": 45354.97,
+          "random_net_profit": 23002.77,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 85,
+          "targeted_count": 10200,
+          "causal_gross_uplift": 120018.21,
+          "churn_gross_uplift": 103793.25,
+          "causal_net_profit": 58818.21,
+          "churn_ml_net_profit": 42593.25,
+          "random_net_profit": 24440.44,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 90,
+          "targeted_count": 10800,
+          "causal_gross_uplift": 122269.15,
+          "churn_gross_uplift": 102234.46,
+          "causal_net_profit": 57469.15,
+          "churn_ml_net_profit": 37434.46,
+          "random_net_profit": 25878.12,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 95,
+          "targeted_count": 11400,
+          "causal_gross_uplift": 113493.25,
+          "churn_gross_uplift": 101638.72,
+          "causal_net_profit": 45093.25,
+          "churn_ml_net_profit": 33238.72,
+          "random_net_profit": 27315.79,
+          "treat_all_net_profit": 28753.46
+        },
+        {
+          "budget_pct": 100,
+          "targeted_count": 12000,
+          "causal_gross_uplift": 100753.46,
+          "churn_gross_uplift": 100753.46,
+          "causal_net_profit": 28753.46,
+          "churn_ml_net_profit": 28753.46,
+          "random_net_profit": 28753.46,
+          "treat_all_net_profit": 28753.46
+        }
+      ],
+      "deciles": [
+        {
+          "decile": 1,
+          "label": "D1",
+          "predicted_uplift": 26.59955,
+          "observed_uplift": 23.82053,
+          "count": 1200
+        },
+        {
+          "decile": 2,
+          "label": "D2",
+          "predicted_uplift": 18.92681,
+          "observed_uplift": 20.03803,
+          "count": 1200
+        },
+        {
+          "decile": 3,
+          "label": "D3",
+          "predicted_uplift": 16.79925,
+          "observed_uplift": 18.79222,
+          "count": 1200
+        },
+        {
+          "decile": 4,
+          "label": "D4",
+          "predicted_uplift": 14.77271,
+          "observed_uplift": 15.33541,
+          "count": 1200
+        },
+        {
+          "decile": 5,
+          "label": "D5",
+          "predicted_uplift": 11.97011,
+          "observed_uplift": 13.19176,
+          "count": 1200
+        },
+        {
+          "decile": 6,
+          "label": "D6",
+          "predicted_uplift": 8.10111,
+          "observed_uplift": 7.59998,
+          "count": 1200
+        },
+        {
+          "decile": 7,
+          "label": "D7",
+          "predicted_uplift": 3.42345,
+          "observed_uplift": 3.69812,
+          "count": 1200
+        },
+        {
+          "decile": 8,
+          "label": "D8",
+          "predicted_uplift": 0.96804,
+          "observed_uplift": -0.88368,
+          "count": 1200
+        },
+        {
+          "decile": 9,
+          "label": "D9",
+          "predicted_uplift": -2.29921,
+          "observed_uplift": 0.21338,
+          "count": 1200
+        },
+        {
+          "decile": 10,
+          "label": "D10",
+          "predicted_uplift": -18.5322,
+          "observed_uplift": -17.54122,
+          "count": 1200
+        }
+      ],
+      "quadrants": {
+        "persuadables_pct": 53.6,
+        "sure_things_pct": 9.9,
+        "lost_causes_pct": 27.0,
+        "sleeping_dogs_pct": 9.5,
+        "sleeping_dogs_count": 1145
+      },
+      "refutation": {
+        "tests": [
+          {
+            "test_name": "Placebo Treatment Permutation",
+            "estimated_effect": 8.3961,
+            "refuted_effect": 0.5247,
+            "p_value": 0.4018,
+            "passed": true,
+            "summary": "Shuffled treatment collapses causal signal near zero."
+          },
+          {
+            "test_name": "Random Common Cause Injection",
+            "estimated_effect": 8.3961,
+            "refuted_effect": 7.9051,
+            "p_value": 0.5779,
+            "passed": true,
+            "summary": "Adding random noise covariates leaves doubly-robust ATE stable."
+          },
+          {
+            "test_name": "80% Data Subset Stability",
+            "estimated_effect": 8.3961,
+            "refuted_effect": 7.6002,
+            "p_value": 0.3989,
+            "passed": true,
+            "summary": "Effect estimate holds consistently on random 80% subsample."
+          }
+        ],
+        "sensitivity": {
+          "robustness_value_rv": 0.1158,
+          "robustness_value_alpha": 0.0999,
+          "max_confounding_before_flip_pct": 11.58,
+          "interpretation": "An unobserved confounder would need to explain at least 11.6% of residual variance in BOTH treatment & outcome to drive causal effect to zero (net ATE after cost = +2.40)."
+        }
+      },
+      "policy_rules": {
+        "sql_where_clause": "(engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend <= 173.48) OR\n  (engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend > 173.48) OR\n  (engagement_score > 0.24 AND history_spend <= 78.19 AND history_spend > 74.39) OR\n  (engagement_score > 0.24 AND history_spend > 78.19 AND recency_days <= 84.08)",
+        "rule_lines": [
+          "TREAT IF engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend <= 173.48  [avg net lift: +$1.15/user, n=494]",
+          "TREAT IF engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend > 173.48  [avg net lift: +$10.43/user, n=218]",
+          "TREAT IF engagement_score > 0.24 AND history_spend <= 78.19 AND history_spend > 74.39  [avg net lift: +$0.06/user, n=215]",
+          "TREAT IF engagement_score > 0.24 AND history_spend > 78.19 AND recency_days <= 84.08  [avg net lift: +$9.90/user, n=6622]"
+        ],
+        "predicted_policy_value": 68417.65,
+        "sleeping_dogs_blocked": 4880
+      },
+      "extra_meta": {}
+    },
+    "criteo": {
+      "dataset_id": "criteo",
+      "title": "Criteo Ad Bidding Trial (13.98M Total)",
+      "subtitle": "DuckDB out-of-core query across 13.98M randomized digital ad trials (180k ML sample)",
+      "n_rows": 180000,
+      "total_corpus_rows": 13979592,
+      "default_offer_cost": 0.14,
+      "slider_config": {
+        "min_cost": 0.02,
+        "max_cost": 0.4,
+        "step_cost": 0.02
+      },
+      "best_model_name": "DML (R-Learner)",
+      "experiment": {
+        "n_total": 180000,
+        "outcome_col": "_scaled_y",
+        "treatment_col": "treatment",
+        "srm": {
+          "passed": true,
+          "chi2_stat": 1.0468409586056646,
+          "p_value": 0.30623576589664414,
+          "total_samples": 180000,
+          "observed_counts": {
+            "0": 26845,
+            "1": 153155
+          },
+          "expected_counts": {
+            "0": 27000.0,
+            "1": 153000.0
+          },
+          "observed_ratios": {
+            "0": 0.14913888888888888,
+            "1": 0.8508611111111111
+          },
+          "expected_ratios": {
+            "0": 0.15,
+            "1": 0.85
+          },
+          "failing_slices": []
+        },
+        "balance": {
+          "balanced": true,
+          "max_abs_smd": 0.0456,
+          "mean_abs_smd": 0.0183,
+          "ess_ratio": 0.9997,
+          "overlap_retained_pct": 100.0,
+          "items": [
+            {
+              "feature": "f3",
+              "mean_control": 4.229,
+              "mean_treated": 4.1697,
+              "smd": -0.0456,
+              "abs_smd": 0.0456
+            },
+            {
+              "feature": "f1",
+              "mean_control": 10.0677,
+              "mean_treated": 10.0704,
+              "smd": 0.026,
+              "abs_smd": 0.026
+            },
+            {
+              "feature": "f5",
+              "mean_control": 4.0374,
+              "mean_treated": 4.0273,
+              "smd": -0.0242,
+              "abs_smd": 0.0242
+            },
+            {
+              "feature": "f0",
+              "mean_control": 19.6714,
+              "mean_treated": 19.6097,
+              "smd": -0.0115,
+              "abs_smd": 0.0115
+            },
+            {
+              "feature": "f2",
+              "mean_control": 8.4467,
+              "mean_treated": 8.447,
+              "smd": 0.0013,
+              "abs_smd": 0.0013
+            },
+            {
+              "feature": "f4",
+              "mean_control": 10.3386,
+              "mean_treated": 10.3383,
+              "smd": -0.001,
+              "abs_smd": 0.001
+            }
+          ]
+        },
+        "raw_estimate": {
+          "method": "raw",
+          "ate": 0.112486,
+          "se": 0.0157,
+          "ci_low": 0.081713,
+          "ci_high": 0.143259,
+          "p_value": 7.940557302412414e-13,
+          "raw_se": 0.0157,
+          "variance_reduction_pct": 0.0,
+          "sample_size_savings_pct": 0.0,
+          "significant": true
+        },
+        "cuped": {
+          "method": "cuped",
+          "ate": 0.108556,
+          "se": 0.015599,
+          "ci_low": 0.077981,
+          "ci_high": 0.139131,
+          "p_value": 3.4805861990477415e-12,
+          "raw_se": 0.0157,
+          "variance_reduction_pct": 1.28,
+          "sample_size_savings_pct": 1.28,
+          "significant": true
+        },
+        "cupac": {
+          "method": "cupac",
+          "ate": 0.08445,
+          "se": 0.013774,
+          "ci_low": 0.057451,
+          "ci_high": 0.111448,
+          "p_value": 8.823165617572867e-10,
+          "raw_se": 0.0157,
+          "variance_reduction_pct": 23.02,
+          "sample_size_savings_pct": 23.02,
+          "significant": true
+        },
+        "sequential": {
+          "n_total": 180000,
+          "n_control": 26845,
+          "n_treated": 153155,
+          "ate": 0.112486,
+          "se": 0.015701,
+          "naive_p_value": 7.940557302412414e-13,
+          "naive_significant": true,
+          "msprt_lambda": 3777637688.5345,
+          "always_valid_p_value": 2.647156986587436e-10,
+          "ci_low": 0.055473,
+          "ci_high": 0.169498,
+          "significant": true
+        },
+        "recommended_daily_days_saved_pct": 23.02
+      },
+      "corrupted_srm_demo": null,
+      "aa_peeking_trajectory": {
+        "alpha": 0.05,
+        "points": [
+          {
+            "step_n": 150,
+            "ate": 0.055032,
+            "naive_p_value": 0.7378130124289789,
+            "naive_significant": false,
+            "msprt_lambda": 0.6258,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.497593,
+            "ci_high": 0.607656
+          },
+          {
+            "step_n": 300,
+            "ate": -0.10006,
+            "naive_p_value": 0.37797645454617124,
+            "naive_significant": false,
+            "msprt_lambda": 0.6257,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.453261,
+            "ci_high": 0.25314
+          },
+          {
+            "step_n": 450,
+            "ate": -0.112871,
+            "naive_p_value": 0.2185235139449788,
+            "naive_significant": false,
+            "msprt_lambda": 0.7377,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.393268,
+            "ci_high": 0.167526
+          },
+          {
+            "step_n": 600,
+            "ate": -0.094998,
+            "naive_p_value": 0.24026535737776705,
+            "naive_significant": false,
+            "msprt_lambda": 0.6297,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.341164,
+            "ci_high": 0.151168
+          },
+          {
+            "step_n": 750,
+            "ate": -0.096232,
+            "naive_p_value": 0.18714807666240524,
+            "naive_significant": false,
+            "msprt_lambda": 0.6802,
+            "always_valid_p_value": 1.0,
+            "msprt_significant": false,
+            "ci_low": -0.318138,
+            "ci_high": 0.125673
+          },
+          {
+            "step_n": 900,
+            "ate": -0.145059,
+            "naive_p_value": 0.03079597453640614,
+            "naive_significant": true,
+            "msprt_lambda": 2.4282,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.349487,
+            "ci_high": 0.059369
+          },
+          {
+            "step_n": 1050,
+            "ate": -0.103067,
+            "naive_p_value": 0.0957098877429487,
+            "naive_significant": false,
+            "msprt_lambda": 0.9643,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.291887,
+            "ci_high": 0.085754
+          },
+          {
+            "step_n": 1200,
+            "ate": -0.072687,
+            "naive_p_value": 0.20338272951753905,
+            "naive_significant": false,
+            "msprt_lambda": 0.533,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.2476,
+            "ci_high": 0.102227
+          },
+          {
+            "step_n": 1350,
+            "ate": -0.034185,
+            "naive_p_value": 0.526268234377037,
+            "naive_significant": false,
+            "msprt_lambda": 0.2862,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.199768,
+            "ci_high": 0.131399
+          },
+          {
+            "step_n": 1500,
+            "ate": -0.016178,
+            "naive_p_value": 0.7521861113840383,
+            "naive_significant": false,
+            "msprt_lambda": 0.2365,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.17387,
+            "ci_high": 0.141513
+          },
+          {
+            "step_n": 1650,
+            "ate": 0.015418,
+            "naive_p_value": 0.7542230407543694,
+            "naive_significant": false,
+            "msprt_lambda": 0.2256,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.136556,
+            "ci_high": 0.167392
+          },
+          {
+            "step_n": 1800,
+            "ate": 0.008315,
+            "naive_p_value": 0.8594322475879268,
+            "naive_significant": false,
+            "msprt_lambda": 0.2098,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.136938,
+            "ci_high": 0.153568
+          },
+          {
+            "step_n": 1950,
+            "ate": 0.007161,
+            "naive_p_value": 0.8751827542246243,
+            "naive_significant": false,
+            "msprt_lambda": 0.2013,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.134221,
+            "ci_high": 0.148542
+          },
+          {
+            "step_n": 2100,
+            "ate": -0.00387,
+            "naive_p_value": 0.9302028819332844,
+            "naive_significant": false,
+            "msprt_lambda": 0.1928,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.141224,
+            "ci_high": 0.133484
+          },
+          {
+            "step_n": 2250,
+            "ate": 0.007275,
+            "naive_p_value": 0.8639399405907321,
+            "naive_significant": false,
+            "msprt_lambda": 0.1884,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.124996,
+            "ci_high": 0.139545
+          },
+          {
+            "step_n": 2400,
+            "ate": 0.004521,
+            "naive_p_value": 0.9125407482869076,
+            "naive_significant": false,
+            "msprt_lambda": 0.1812,
+            "always_valid_p_value": 0.4118319460752923,
+            "msprt_significant": false,
+            "ci_low": -0.12401,
+            "ci_high": 0.133052
+          }
+        ]
+      },
+      "models": [
+        {
+          "model_name": "DML (R-Learner)",
+          "qini": 0.043636,
+          "qini_ci_low": 0.034495,
+          "qini_ci_high": 0.053461,
+          "auuc": 0.099517,
+          "aucc": 0.029517,
+          "erupt_net_value": 10912.98,
+          "decile_calibration_mae": 0.0334,
+          "pehe": null
+        },
+        {
+          "model_name": "Churn ML Baseline",
+          "qini": 0.038058,
+          "qini_ci_low": 0.025177,
+          "qini_ci_high": 0.046641,
+          "auuc": 0.094079,
+          "aucc": 0.024079,
+          "erupt_net_value": 7649.74,
+          "decile_calibration_mae": 0.4848,
+          "pehe": null
+        },
+        {
+          "model_name": "S-Learner",
+          "qini": 0.035357,
+          "qini_ci_low": 0.022206,
+          "qini_ci_high": 0.049166,
+          "auuc": 0.091273,
+          "aucc": 0.021273,
+          "erupt_net_value": 9507.75,
+          "decile_calibration_mae": 0.0342,
+          "pehe": null
+        },
+        {
+          "model_name": "DR-Learner",
+          "qini": 0.034876,
+          "qini_ci_low": 0.02253,
+          "qini_ci_high": 0.045559,
+          "auuc": 0.090799,
+          "aucc": 0.020799,
+          "erupt_net_value": 10195.06,
+          "decile_calibration_mae": 0.0501,
+          "pehe": null
+        },
+        {
+          "model_name": "Causal Forest",
+          "qini": 0.034119,
+          "qini_ci_low": 0.021384,
+          "qini_ci_high": 0.045182,
+          "auuc": 0.090018,
+          "aucc": 0.020018,
+          "erupt_net_value": 8810.83,
+          "decile_calibration_mae": 0.0592,
+          "pehe": null
+        },
+        {
+          "model_name": "X-Learner",
+          "qini": 0.033014,
+          "qini_ci_low": 0.021648,
+          "qini_ci_high": 0.043609,
+          "auuc": 0.088997,
+          "aucc": 0.018997,
+          "erupt_net_value": 10201.29,
+          "decile_calibration_mae": 0.1129,
+          "pehe": null
+        },
+        {
+          "model_name": "T-Learner",
+          "qini": 0.029441,
+          "qini_ci_low": 0.018869,
+          "qini_ci_high": 0.041331,
+          "auuc": 0.085519,
+          "aucc": 0.015519,
+          "erupt_net_value": 9260.03,
+          "decile_calibration_mae": 0.1609,
+          "pehe": null
+        }
+      ],
+      "budget_grid": [
+        {
+          "budget_pct": 5,
+          "targeted_count": 9000,
+          "causal_gross_uplift": 9598.05,
+          "churn_gross_uplift": 6407.21,
+          "causal_net_profit": 8338.05,
+          "churn_ml_net_profit": 5147.21,
+          "random_net_profit": -434.72,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 10,
+          "targeted_count": 18000,
+          "causal_gross_uplift": 12097.89,
+          "churn_gross_uplift": 10474.04,
+          "causal_net_profit": 9577.89,
+          "churn_ml_net_profit": 7954.04,
+          "random_net_profit": -869.44,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 15,
+          "targeted_count": 27000,
+          "causal_gross_uplift": 12971.21,
+          "churn_gross_uplift": 13754.75,
+          "causal_net_profit": 9191.21,
+          "churn_ml_net_profit": 9974.75,
+          "random_net_profit": -1304.16,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 20,
+          "targeted_count": 36000,
+          "causal_gross_uplift": 13184.1,
+          "churn_gross_uplift": 15709.58,
+          "causal_net_profit": 8144.1,
+          "churn_ml_net_profit": 10669.58,
+          "random_net_profit": -1738.88,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 25,
+          "targeted_count": 45000,
+          "causal_gross_uplift": 13086.18,
+          "churn_gross_uplift": 16032.25,
+          "causal_net_profit": 6786.18,
+          "churn_ml_net_profit": 9732.25,
+          "random_net_profit": -2173.6,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 30,
+          "targeted_count": 54000,
+          "causal_gross_uplift": 13729.11,
+          "churn_gross_uplift": 16130.32,
+          "causal_net_profit": 6169.11,
+          "churn_ml_net_profit": 8570.32,
+          "random_net_profit": -2608.31,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 35,
+          "targeted_count": 63000,
+          "causal_gross_uplift": 13431.88,
+          "churn_gross_uplift": 16114.54,
+          "causal_net_profit": 4611.88,
+          "churn_ml_net_profit": 7294.54,
+          "random_net_profit": -3043.03,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 40,
+          "targeted_count": 72000,
+          "causal_gross_uplift": 14173.1,
+          "churn_gross_uplift": 16661.59,
+          "causal_net_profit": 4093.1,
+          "churn_ml_net_profit": 6581.59,
+          "random_net_profit": -3477.75,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 45,
+          "targeted_count": 81000,
+          "causal_gross_uplift": 14718.63,
+          "churn_gross_uplift": 16433.45,
+          "causal_net_profit": 3378.63,
+          "churn_ml_net_profit": 5093.45,
+          "random_net_profit": -3912.47,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 50,
+          "targeted_count": 90000,
+          "causal_gross_uplift": 14940.85,
+          "churn_gross_uplift": 15932.37,
+          "causal_net_profit": 2340.85,
+          "churn_ml_net_profit": 3332.37,
+          "random_net_profit": -4347.19,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 55,
+          "targeted_count": 99000,
+          "causal_gross_uplift": 14959.06,
+          "churn_gross_uplift": 16210.3,
+          "causal_net_profit": 1099.06,
+          "churn_ml_net_profit": 2350.3,
+          "random_net_profit": -4781.91,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 60,
+          "targeted_count": 108000,
+          "causal_gross_uplift": 15069.31,
+          "churn_gross_uplift": 16311.9,
+          "causal_net_profit": -50.69,
+          "churn_ml_net_profit": 1191.9,
+          "random_net_profit": -5216.63,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 65,
+          "targeted_count": 117000,
+          "causal_gross_uplift": 14825.16,
+          "churn_gross_uplift": 16388.67,
+          "causal_net_profit": -1554.84,
+          "churn_ml_net_profit": 8.67,
+          "random_net_profit": -5651.35,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 70,
+          "targeted_count": 126000,
+          "causal_gross_uplift": 14800.15,
+          "churn_gross_uplift": 16473.62,
+          "causal_net_profit": -2839.85,
+          "churn_ml_net_profit": -1166.38,
+          "random_net_profit": -6086.07,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 75,
+          "targeted_count": 135000,
+          "causal_gross_uplift": 14987.7,
+          "churn_gross_uplift": 16307.46,
+          "causal_net_profit": -3912.3,
+          "churn_ml_net_profit": -2592.54,
+          "random_net_profit": -6520.79,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 80,
+          "targeted_count": 144000,
+          "causal_gross_uplift": 14997.45,
+          "churn_gross_uplift": 16387.89,
+          "causal_net_profit": -5162.55,
+          "churn_ml_net_profit": -3772.11,
+          "random_net_profit": -6955.51,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 85,
+          "targeted_count": 153000,
+          "causal_gross_uplift": 15095.78,
+          "churn_gross_uplift": 16404.22,
+          "causal_net_profit": -6324.22,
+          "churn_ml_net_profit": -5015.78,
+          "random_net_profit": -7390.22,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 90,
+          "targeted_count": 162000,
+          "causal_gross_uplift": 15043.52,
+          "churn_gross_uplift": 16416.08,
+          "causal_net_profit": -7636.48,
+          "churn_ml_net_profit": -6263.92,
+          "random_net_profit": -7824.94,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 95,
+          "targeted_count": 171000,
+          "causal_gross_uplift": 14934.93,
+          "churn_gross_uplift": 16462.53,
+          "causal_net_profit": -9005.07,
+          "churn_ml_net_profit": -7477.47,
+          "random_net_profit": -8259.66,
+          "treat_all_net_profit": -8694.38
+        },
+        {
+          "budget_pct": 100,
+          "targeted_count": 180000,
+          "causal_gross_uplift": 16505.62,
+          "churn_gross_uplift": 16505.62,
+          "causal_net_profit": -8694.38,
+          "churn_ml_net_profit": -8694.38,
+          "random_net_profit": -8694.38,
+          "treat_all_net_profit": -8694.38
+        }
+      ],
+      "deciles": [
+        {
+          "decile": 1,
+          "label": "D1",
+          "predicted_uplift": 0.784,
+          "observed_uplift": 0.73283,
+          "count": 18000
+        },
+        {
+          "decile": 2,
+          "label": "D2",
+          "predicted_uplift": 0.11269,
+          "observed_uplift": 0.03054,
+          "count": 18000
+        },
+        {
+          "decile": 3,
+          "label": "D3",
+          "predicted_uplift": 0.04152,
+          "observed_uplift": 0.04062,
+          "count": 18000
+        },
+        {
+          "decile": 4,
+          "label": "D4",
+          "predicted_uplift": 0.0178,
+          "observed_uplift": 0.03894,
+          "count": 18000
+        },
+        {
+          "decile": 5,
+          "label": "D5",
+          "predicted_uplift": 0.01226,
+          "observed_uplift": 0.04664,
+          "count": 18000
+        },
+        {
+          "decile": 6,
+          "label": "D6",
+          "predicted_uplift": 0.01129,
+          "observed_uplift": 0.00769,
+          "count": 18000
+        },
+        {
+          "decile": 7,
+          "label": "D7",
+          "predicted_uplift": 0.00958,
+          "observed_uplift": -0.01409,
+          "count": 18000
+        },
+        {
+          "decile": 8,
+          "label": "D8",
+          "predicted_uplift": 0.0084,
+          "observed_uplift": 0.01255,
+          "count": 18000
+        },
+        {
+          "decile": 9,
+          "label": "D9",
+          "predicted_uplift": 0.00646,
+          "observed_uplift": 0.00289,
+          "count": 18000
+        },
+        {
+          "decile": 10,
+          "label": "D10",
+          "predicted_uplift": -0.15706,
+          "observed_uplift": -0.04783,
+          "count": 18000
+        }
+      ],
+      "quadrants": {
+        "persuadables_pct": 35.5,
+        "sure_things_pct": 19.3,
+        "lost_causes_pct": 40.7,
+        "sleeping_dogs_pct": 4.6,
+        "sleeping_dogs_count": 8205
+      },
+      "refutation": {
+        "tests": [
+          {
+            "test_name": "Placebo Treatment Permutation",
+            "estimated_effect": 0.0917,
+            "refuted_effect": 0.01,
+            "p_value": 0.4924,
+            "passed": true,
+            "summary": "Shuffled treatment collapses causal signal near zero."
+          },
+          {
+            "test_name": "Random Common Cause Injection",
+            "estimated_effect": 0.0917,
+            "refuted_effect": 0.0869,
+            "p_value": 0.8114,
+            "passed": true,
+            "summary": "Adding random noise covariates leaves doubly-robust ATE stable."
+          },
+          {
+            "test_name": "80% Data Subset Stability",
+            "estimated_effect": 0.0917,
+            "refuted_effect": 0.0856,
+            "p_value": 0.778,
+            "passed": true,
+            "summary": "Effect estimate holds consistently on random 80% subsample."
+          }
+        ],
+        "sensitivity": {
+          "robustness_value_rv": 0.0151,
+          "robustness_value_alpha": 0.0105,
+          "max_confounding_before_flip_pct": 1.51,
+          "interpretation": "An unobserved confounder would need to explain at least 1.5% of residual variance in BOTH treatment & outcome to drive causal effect to zero (net ATE after cost = -0.05)."
+        }
+      },
+      "policy_rules": {
+        "sql_where_clause": "(f3 <= 3.15 AND f8 <= 3.89 AND f6 <= -14.32) OR\n  (f3 <= 3.15 AND f8 <= 3.89 AND f6 > -14.32) OR\n  (f3 <= 3.15 AND f8 > 3.89 AND f2 > 8.21) OR\n  (f3 > 3.15 AND f3 <= 4.29 AND f8 <= 3.89)",
+        "rule_lines": [
+          "TREAT IF f3 <= 3.15 AND f8 <= 3.89 AND f6 <= -14.32  [avg net lift: +$1.24/user, n=3003]",
+          "TREAT IF f3 <= 3.15 AND f8 <= 3.89 AND f6 > -14.32  [avg net lift: +$0.58/user, n=6936]",
+          "TREAT IF f3 <= 3.15 AND f8 > 3.89 AND f2 > 8.21  [avg net lift: +$0.18/user, n=4094]",
+          "TREAT IF f3 > 3.15 AND f3 <= 4.29 AND f8 <= 3.89  [avg net lift: +$0.21/user, n=3119]"
+        ],
+        "predicted_policy_value": 9138.66,
+        "sleeping_dogs_blocked": 157161
+      },
+      "extra_meta": {
+        "duckdb_full_corpus": {
+          "total_rows": 13979592.0,
+          "treatment_rate": 0.8500001287591226,
+          "conversion_rate": 0.002916680257907384,
+          "visit_rate": 0.046992000911042324,
+          "conversion_ate": 0.0011518730521316279,
+          "visit_ate": 0.010342403129198284
+        }
+      }
+    }
+  }
+}

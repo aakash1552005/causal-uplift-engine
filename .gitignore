@@ -1,0 +1,26 @@
+# Python / uv
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.coverage
+htmlcov/
+.pytest_cache/
+.ruff_cache/
+
+# Raw benchmark datasets (cached locally or downloaded via script)
+data/*.csv
+data/*.csv.gz
+data/*.parquet
+
+# Next.js dashboard
+dashboard/node_modules/
+dashboard/.next/
+dashboard/out/
+dashboard/.env*
+*.tsbuildinfo
+
+# Evidence / Playwright artifacts
+*.log
+playwright-report/
+test-results/
