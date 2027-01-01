@@ -45,7 +45,12 @@ def test_fastapi_endpoints_and_csv_upload() -> None:
         json={"dataset_id": "synthetic", "budget_pct": 35, "offer_cost": 5.0},
     )
     assert sim.status_code == 200
-    assert "causal_net_profit" in sim.json()
+    sim_body = sim.json()
+    assert "causal_net_profit" in sim_body
+    assert sim_body["causal_ci_low"] <= sim_body["causal_net_profit"] <= sim_body["causal_ci_high"]
+    assert snap["corrupted_srm_demo"] is not None
+    assert snap["corrupted_srm_demo"]["report"]["passed"] is False
+    assert len(snap["corrupted_srm_demo"]["report"]["failing_slices"]) >= 1
 
     csv_bytes = df.to_csv(index=False).encode("utf-8")
     up = client.post(

@@ -202,7 +202,11 @@ export function BenchmarksView({ dataset }: BenchmarksViewProps) {
               const halfPct = Math.min(100, (Math.abs(d.net_per_user) / maxAbsNetDecile) * 100)
               const isPos = d.net_per_user >= 0
               return (
-                <div key={d.label} className="grid grid-cols-12 items-center gap-2">
+                <div
+                  key={d.label}
+                  title={`${d.label}: Observed Lift ${formatDeltaDollars(d.observed_uplift, 2)} − Offer Cost $${dataset.default_offer_cost.toFixed(2)} = Net ${formatDeltaDollars(d.net_per_user, 2)} (n=${d.count.toLocaleString()})`}
+                  className="grid grid-cols-12 items-center gap-2 rounded px-1 py-0.5 transition-colors hover:bg-atelier-alabaster/70"
+                >
                   <span className="col-span-2 font-medium text-atelier-obsidian">{d.label}</span>
                   <div className="col-span-7 grid grid-cols-2 items-center rounded bg-atelier-alabaster px-1 py-1">
                     <div className="flex justify-end border-r border-atelier-charcoal/30 pr-1">
@@ -257,23 +261,36 @@ export function BenchmarksView({ dataset }: BenchmarksViewProps) {
             </div>
 
             <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
-              {dataset.refutation.tests.map((test) => (
-                <div
-                  key={test.test_name}
-                  className="rounded border border-atelier-border bg-atelier-alabaster px-3 py-2 text-xs"
-                >
-                  <div className="flex items-center justify-between font-medium text-atelier-obsidian">
-                    <span className="truncate pr-1">{test.test_name.split(' ')[0]} Check</span>
-                    <CheckCircle2
-                      className="h-3.5 w-3.5 shrink-0 text-atelier-emerald"
-                      aria-hidden="true"
-                    />
+              {dataset.refutation.tests.map((test) => {
+                const labelMap: Array<[string, string]> = [
+                  ['placebo', 'Placebo Shuffle'],
+                  ['random', 'Random Noise'],
+                  ['subset', '80% Subsample'],
+                ]
+                const lower = test.test_name.toLowerCase()
+                const shortLabel =
+                  labelMap.find(([k]) => lower.includes(k))?.[1] ?? test.test_name
+                const fmtVal = (v: number) =>
+                  Math.abs(v) < 1 ? v.toFixed(3) : v.toFixed(2)
+                return (
+                  <div
+                    key={test.test_name}
+                    title={test.test_name}
+                    className="rounded border border-atelier-border bg-atelier-alabaster px-3 py-2 text-xs"
+                  >
+                    <div className="flex items-center justify-between font-medium text-atelier-obsidian">
+                      <span className="truncate pr-1">{shortLabel}</span>
+                      <CheckCircle2
+                        className="h-3.5 w-3.5 shrink-0 text-atelier-emerald"
+                        aria-hidden="true"
+                      />
+                    </div>
+                    <div className="mt-0.5 text-[11px] tabular-nums text-atelier-slate">
+                      {fmtVal(test.estimated_effect)} → {fmtVal(test.refuted_effect)}
+                    </div>
                   </div>
-                  <div className="mt-0.5 text-[11px] tabular-nums text-atelier-slate">
-                    {test.estimated_effect.toFixed(2)} → {test.refuted_effect.toFixed(2)}
-                  </div>
-                </div>
-              ))}
+                )
+              })}
             </div>
 
             {agreementSummary && (

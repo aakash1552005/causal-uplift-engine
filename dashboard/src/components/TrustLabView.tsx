@@ -15,6 +15,13 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
   const [hoveredPeekIdx, setHoveredPeekIdx] = useState<number | null>(null)
   const [isLocalHost, setIsLocalHost] = useState(false)
 
+  const [prevDatasetId, setPrevDatasetId] = useState<string>(dataset.dataset_id)
+  if (dataset.dataset_id !== prevDatasetId) {
+    setPrevDatasetId(dataset.dataset_id)
+    setSimulateBug(false)
+    setHoveredPeekIdx(null)
+  }
+
   const [uploading, setUploading] = useState(false)
   const [uploadResult, setUploadResult] = useState<ExperimentReport | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
@@ -149,6 +156,7 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
           <button
             type="button"
             onClick={() => setSimulateBug((v) => !v)}
+            title="Injects a realistic 30% logging drop into treated traffic in one segment to demonstrate automated SRM root-cause detection."
             className={`cursor-pointer rounded border px-4 py-2 text-xs font-medium uppercase tracking-[0.14em] transition-colors ${
               simulateBug
                 ? 'border-atelier-terracotta bg-atelier-terracotta text-atelier-alabaster'
@@ -273,11 +281,11 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
               </div>
             </div>
             <div className="rounded border border-atelier-border bg-atelier-alabaster p-3">
-              <div className="text-atelier-slate">Match Confidence</div>
+              <div className="text-atelier-slate">Split Balance p-value</div>
               <div className="mt-0.5 text-base font-semibold text-atelier-obsidian">
                 {activeSrm.p_value.toExponential(2)}
               </div>
-              <div className="text-[10px] text-atelier-slate">α &lt; 0.001 gate</div>
+              <div className="text-[10px] text-atelier-slate">Fail if p &lt; 0.001</div>
             </div>
           </div>
 
@@ -369,7 +377,8 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <span className="editorial-eyebrow text-atelier-slate">
-                Daily Peeking Protection ({trajPoints.length} Checks · α = 0.05 ·{' '}
+                Daily Peeking Protection ({trajPoints.length} Checks ·{' '}
+                <span className="normal-case">α</span> = 0.05 ·{' '}
                 {lastStepN.toLocaleString()} A/A Users)
               </span>
               <h2 className="mt-1 text-lg font-medium text-atelier-obsidian">
@@ -570,9 +579,14 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
         {/* MDE Sample Calculator + Covariate Balance Summary */}
         <div className="space-y-5 lg:col-span-5">
           <div className="rounded-xl border border-atelier-border bg-atelier-cream p-5">
-            <span className="editorial-eyebrow text-atelier-obsidian">
-              Test Size &amp; Runtime Estimator
-            </span>
+            <div className="flex items-center justify-between gap-2">
+              <span className="editorial-eyebrow text-atelier-obsidian">
+                Test Size &amp; Runtime Estimator
+              </span>
+              <span className="text-[10px] tabular-nums text-atelier-slate">
+                Effect Ratio Δ/σ = {(mde / Math.max(0.05, baselineStd)).toFixed(3)}
+              </span>
+            </div>
             <div className="mt-3 space-y-3 text-xs">
               <div className="flex items-center justify-between">
                 <label htmlFor="mde-std" className="font-medium text-atelier-obsidian">

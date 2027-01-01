@@ -50,15 +50,15 @@ function buildNiceTicks(rawMin: number, rawMax: number): { ticks: number[]; yMin
   return { ticks, yMin, yMax }
 }
 
-function smoothPath(coords: Array<{ x: number; y: number }>): string {
-  if (coords.length === 0) return ''
-  if (coords.length === 1) return `M ${coords[0].x} ${coords[0].y}`
-  let d = `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}`
-  for (let i = 0; i < coords.length - 1; i++) {
-    const p0 = coords[Math.max(0, i - 1)]
-    const p1 = coords[i]
-    const p2 = coords[i + 1]
-    const p3 = coords[Math.min(coords.length - 1, i + 2)]
+function buildSplineCommands(coords: Array<{ x: number; y: number }>, reverse = false): string {
+  const pts = reverse ? [...coords].reverse() : coords
+  if (pts.length === 0) return ''
+  let d = ''
+  for (let i = 0; i < pts.length - 1; i++) {
+    const p0 = pts[Math.max(0, i - 1)]
+    const p1 = pts[i]
+    const p2 = pts[i + 1]
+    const p3 = pts[Math.min(pts.length - 1, i + 2)]
     const cp1x = p1.x + (p2.x - p0.x) / 6
     const cp1y = p1.y + (p2.y - p0.y) / 6
     const cp2x = p2.x - (p3.x - p1.x) / 6
@@ -66,6 +66,25 @@ function smoothPath(coords: Array<{ x: number; y: number }>): string {
     d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`
   }
   return d
+}
+
+function smoothPath(coords: Array<{ x: number; y: number }>): string {
+  if (coords.length === 0) return ''
+  if (coords.length === 1) return `M ${coords[0].x} ${coords[0].y}`
+  return `M ${coords[0].x.toFixed(1)} ${coords[0].y.toFixed(1)}${buildSplineCommands(coords)}`
+}
+
+function buildSmoothBandPath(
+  upperCoords: Array<{ x: number; y: number }>,
+  lowerCoords: Array<{ x: number; y: number }>
+): string {
+  if (upperCoords.length === 0 || lowerCoords.length === 0) return ''
+  const upperCmds = buildSplineCommands(upperCoords, false)
+  const lowerReversed = [...lowerCoords].reverse()
+  const lowerCmds = buildSplineCommands(lowerReversed, false)
+  const uStart = upperCoords[0]
+  const lStart = lowerReversed[0]
+  return `M ${uStart.x.toFixed(1)} ${uStart.y.toFixed(1)}${upperCmds} L ${lStart.x.toFixed(1)} ${lStart.y.toFixed(1)}${lowerCmds} Z`
 }
 
 export function ProfitCurveChart({
@@ -119,10 +138,8 @@ export function ProfitCurveChart({
     const lowerCoords = [
       { x: toX(0), y: toY(0) },
       ...points.map((p) => ({ x: toX(p.budgetPct), y: toY(p.causalCiLow) })),
-    ].reverse()
-    const bandPolygon = [...upperCoords, ...lowerCoords]
-      .map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
-      .join(' ')
+    ]
+    const bandPath = buildSmoothBandPath(upperCoords, lowerCoords)
 
     const displayPct = hoveredPct ?? activeBudgetPct
     const activePt =
@@ -140,14 +157,14 @@ export function ProfitCurveChart({
       zeroY: toY(0),
       causalPath: smoothPath(fullCausal),
       churnPath: smoothPath(fullChurn),
-      bandPolygon,
+      bandPath,
       gridTicks: ticks.map((val) => ({ val, y: toY(val) })),
       markerX: toX(activePt.budgetPct),
       markerY: toY(activePt.causalNet),
       peakX: toX(peakPt.budgetPct),
       peakY: toY(peakPt.causalNet),
       activePt,
-      xTicks: [0, 20, 35, 50, 75, 100].map((pct) => ({ pct, x: toX(pct) })),
+      xTicks: [0, 25, 50, 75, 100].map((pct) => ({ pct, x: toX(pct) })),
       toX,
       toY,
     }
@@ -255,9 +272,7 @@ export function ProfitCurveChart({
           )}
 
           {/* Shaded 95% Confidence Band */}
-          {showBand && (
-            <polygon points={chartData.bandPolygon} fill="#C9A84C" fillOpacity={0.14} />
-          )}
+          {showBand && <path d={chartData.bandPath} fill="#C9A84C" fillOpacity={0.14} />}
 
           {/* Churn baseline dashed line */}
           <path
@@ -331,31 +346,41 @@ export function ProfitCurveChart({
                   height={chartData.height - chartData.padT - chartData.padB}
                   fill="transparent"
                 />
-                {isSelected && (
-                  <>
-                    <circle
-                      cx={x}
-                      cy={y}
-                      r={6}
-                      fill="#C9A84C"
-                      stroke="#FFFFFF"
-                      strokeWidth={2.5}
-                    />
-                    <g
-                      transform={`translate(${Math.min(chartData.width - 178, Math.max(chartData.padL + 6, x - 78))}, ${Math.max(4, y - 32)})`}
-                    >
-                      <rect width={162} height={24} rx={4} fill="#0A0A0A" />
-                      <text
-                        x={81}
-                        y={16}
-                        textAnchor="middle"
-                        className="fill-atelier-alabaster font-body text-[11px] font-medium tabular-nums"
-                      >
-                        {pt.budgetPct}% · {formatSignedDollars(pt.causalNet)} Net
-                      </text>
-                    </g>
-                  </>
-                )}
+                {isSelected && (() => {
+                  const tooltipLabel = `${pt.budgetPct}% · ${formatSignedDollars(pt.causalNet)} Net`
+                  const boxW = Math.max(148, Math.round(tooltipLabel.length * 6.8 + 24))
+                  const tipX = Math.min(
+                    chartData.width - boxW - 4,
+                    Math.max(chartData.padL + 4, x - boxW / 2)
+                  )
+                  const tipY = Math.min(
+                    chartData.height - chartData.padB - 28,
+                    Math.max(4, y - 32)
+                  )
+                  return (
+                    <>
+                      <circle
+                        cx={x}
+                        cy={y}
+                        r={6}
+                        fill="#C9A84C"
+                        stroke="#FFFFFF"
+                        strokeWidth={2.5}
+                      />
+                      <g transform={`translate(${tipX}, ${tipY})`}>
+                        <rect width={boxW} height={24} rx={4} fill="#0A0A0A" />
+                        <text
+                          x={boxW / 2}
+                          y={16}
+                          textAnchor="middle"
+                          className="fill-atelier-alabaster font-body text-[11px] font-medium tabular-nums"
+                        >
+                          {tooltipLabel}
+                        </text>
+                      </g>
+                    </>
+                  )
+                })()}
               </g>
             )
           })}

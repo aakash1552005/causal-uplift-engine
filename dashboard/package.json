@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "next lint",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "node -e \"require('fs').rmSync('.tmp-test',{recursive:true,force:true})\" && npx tsc --outDir .tmp-test --module commonjs --moduleResolution node --target es2020 --esModuleInterop --strict --skipLibCheck src/lib/format.ts src/lib/format.test.ts && node --test .tmp-test/format.test.js && node -e \"require('fs').rmSync('.tmp-test',{recursive:true,force:true})\""
   },
   "dependencies": {
     "@fontsource/cormorant-garamond": "^6.0.3",

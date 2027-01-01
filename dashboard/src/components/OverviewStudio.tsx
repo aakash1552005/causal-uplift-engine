@@ -4,7 +4,7 @@ import React, { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
 import type { DatasetSnapshot, MultiArmGridPoint } from '@/types/snapshots'
 import { ProfitCurveChart, type ProfitSeriesPoint } from '@/components/ProfitCurveChart'
-import { formatDeltaDollars, formatSignedDollars } from '@/lib/format'
+import { computeHeroKpiMetrics, formatDeltaDollars, formatSignedDollars } from '@/lib/format'
 
 interface OverviewStudioProps {
   dataset: DatasetSnapshot
@@ -53,17 +53,18 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
     })
   }, [dataset, offerCost])
 
+  const defaultBudgetPct = useMemo(() => getDefaultBudgetPct(dataset), [dataset])
   const activePoint =
     series.find((s) => s.budgetPct === budgetPct) ?? series[Math.min(6, series.length - 1)]
   const treatAllPoint = series[series.length - 1]
-  const causalRounded = Math.round(activePoint?.causalNet ?? 0)
-  const churnRounded = Math.round(activePoint?.churnNet ?? 0)
+  const { causalRounded, churnRounded, dollarDeltaVsChurn, pctDeltaVsChurn } = computeHeroKpiMetrics(
+    activePoint?.causalNet ?? 0,
+    activePoint?.churnNet ?? 0
+  )
   const treatAllRounded = Math.round(treatAllPoint?.causalNet ?? 0)
-  const dollarDeltaVsChurn = causalRounded - churnRounded
   const activeSpendTotal = Math.round((activePoint?.targetedCount ?? 0) * offerCost)
-
-  const pctDeltaVsChurn =
-    churnRounded > 200 ? (dollarDeltaVsChurn / churnRounded) * 100 : null
+  const isModified =
+    budgetPct !== defaultBudgetPct || Math.abs(offerCost - dataset.default_offer_cost) > 1e-6
 
   const wasteSavedPct = 100 - budgetPct
 
@@ -164,13 +165,27 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
         {/* Left Cream Control Panel */}
         <aside className="rounded-xl border border-atelier-border bg-atelier-cream p-5 lg:col-span-4">
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2">
               <span className="editorial-eyebrow text-atelier-obsidian">
                 Budget &amp; Offer Studio
               </span>
-              <span className="text-xs tabular-nums text-atelier-slate">
-                Spend: ${activeSpendTotal.toLocaleString()}
-              </span>
+              <div className="flex items-center gap-2 text-xs tabular-nums">
+                {isModified && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBudgetPct(defaultBudgetPct)
+                      setOfferCost(dataset.default_offer_cost)
+                    }}
+                    className="cursor-pointer rounded border border-atelier-border bg-atelier-card px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-atelier-obsidian hover:border-atelier-gold"
+                  >
+                    Reset
+                  </button>
+                )}
+                <span className="text-atelier-slate">
+                  Spend: ${activeSpendTotal.toLocaleString()}
+                </span>
+              </div>
             </div>
 
             {/* Budget Slider */}
@@ -293,8 +308,11 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px]">
-                  Picks Women&apos;s vs. Men&apos;s email or Holdout per person at base cost ($
-                  {dataset.default_offer_cost.toFixed(2)}).
+                  Picks Women&apos;s vs. Men&apos;s email or Holdout per person at $
+                  {dataset.default_offer_cost.toFixed(2)} base cost
+                  {Math.abs(offerCost - dataset.default_offer_cost) > 1e-6
+                    ? ` (cost slider at $${offerCost.toFixed(2)}).`
+                    : '.'}
                 </p>
                 <div className="mt-2 grid grid-cols-3 gap-2 text-center tabular-nums">
                   <div className="rounded border border-atelier-border bg-atelier-card p-1.5">

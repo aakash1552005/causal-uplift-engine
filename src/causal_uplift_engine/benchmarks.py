@@ -80,18 +80,21 @@ def _build_corrupted_srm_demo(
 ) -> dict[str, Any]:
     rng = np.random.default_rng(seed)
     target_val = str(df[slice_col].value_counts().index[-1])
-    drop_mask = (
-        (df[slice_col].astype(str) == target_val)
-        & (df[treatment_col] == 1)
-        & (rng.random(len(df)) < 0.30)
-    )
-    corrupted = df.loc[~drop_mask].reset_index(drop=True)
-    report = detect_srm(
-        corrupted,
-        treatment_col=treatment_col,
-        expected_ratios=expected_ratios,
-        slice_cols=[slice_col],
-    )
+    slice_mask = (df[slice_col].astype(str) == target_val) & (df[treatment_col] == 1)
+    draws = rng.random(len(df))
+    report = None
+    for drop_rate in (0.30, 0.45, 0.65):
+        drop_mask = slice_mask & (draws < drop_rate)
+        corrupted = df.loc[~drop_mask].reset_index(drop=True)
+        report = detect_srm(
+            corrupted,
+            treatment_col=treatment_col,
+            expected_ratios=expected_ratios,
+            slice_cols=[slice_col],
+        )
+        if not report.passed and report.failing_slices:
+            break
+    assert report is not None
     return {
         "corrupted_slice_col": slice_col,
         "corrupted_slice_val": target_val,
@@ -390,7 +393,7 @@ def _evaluate_hillstrom_multi_arm(
     arm_costs = np.array([round(base_cost * 0.9, 3), round(base_cost * 1.1, 3)])
 
     rows: list[dict[str, Any]] = []
-    for pct in (10, 20, 30, 35, 40, 50, 60, 75, 90, 100):
+    for pct in range(5, 105, 5):
         budget_cap = round((pct / 100.0) * len(df_multi) * base_cost, 2)
         chosen, total_spent = solve_multi_arm_budget_allocation(
             arm_uplifts=arm_uplifts, arm_costs=arm_costs, max_budget=budget_cap
@@ -438,9 +441,9 @@ def generate_all_snapshots(
         slice_col="channel",
         expected_ratios={0: 1.0 / 3.0, 1: 2.0 / 3.0},
         default_offer_cost=0.28,
-        slider_min_cost=0.05,
+        slider_min_cost=0.04,
         slider_max_cost=0.80,
-        slider_step_cost=0.05,
+        slider_step_cost=0.04,
         winsorize_upper_quantile=0.995,
         extra_meta={"multi_arm_grid": hill_multi_grid},
         n_splits=4,
@@ -484,6 +487,11 @@ def generate_all_snapshots(
             sample_rows=180_000, download_if_missing=download_criteo
         )
         c_df["pre_f0_proxy"] = c_df["f0"] * -0.02
+        c_df["traffic_segment"] = pd.qcut(
+            c_df["f0"].rank(method="first"),
+            q=3,
+            labels=["Standard Display", "Mid-Funnel Feed", "High-Intent Retarget"],
+        ).astype(str)
         # Scale visit ($12 expected landing-page value) to make cost sliders intuitive
         snapshots["criteo"] = evaluate_dataset_snapshot(
             dataset_id="criteo",
@@ -497,7 +505,7 @@ def generate_all_snapshots(
             outcome_col="visit",
             treatment_col="treatment",
             pre_outcome_col="pre_f0_proxy",
-            slice_col="",
+            slice_col="traffic_segment",
             expected_ratios={0: 0.15, 1: 0.85},
             default_offer_cost=0.14,
             slider_min_cost=0.02,

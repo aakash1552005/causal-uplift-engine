@@ -10,9 +10,9 @@
       "total_corpus_rows": 64000,
       "default_offer_cost": 0.28,
       "slider_config": {
-        "min_cost": 0.05,
+        "min_cost": 0.04,
         "max_cost": 0.8,
-        "step_cost": 0.05
+        "step_cost": 0.04
       },
       "best_model_name": "X-Learner",
       "experiment": {
@@ -902,6 +902,15 @@
       "extra_meta": {
         "multi_arm_grid": [
           {
+            "budget_pct": 5,
+            "total_users": 64000,
+            "budget_cap_usd": 896.0,
+            "spent_usd": 895.97,
+            "holdout_no_email": 60865,
+            "assigned_mens_email": 1243,
+            "assigned_womens_email": 1892
+          },
+          {
             "budget_pct": 10,
             "total_users": 64000,
             "budget_cap_usd": 1792.0,
@@ -911,6 +920,15 @@
             "assigned_womens_email": 2970
           },
           {
+            "budget_pct": 15,
+            "total_users": 64000,
+            "budget_cap_usd": 2688.0,
+            "spent_usd": 2687.97,
+            "holdout_no_email": 54145,
+            "assigned_mens_email": 6203,
+            "assigned_womens_email": 3652
+          },
+          {
             "budget_pct": 20,
             "total_users": 64000,
             "budget_cap_usd": 3584.0,
@@ -918,6 +936,15 @@
             "holdout_no_email": 50721,
             "assigned_mens_email": 9035,
             "assigned_womens_email": 4244
+          },
+          {
+            "budget_pct": 25,
+            "total_users": 64000,
+            "budget_cap_usd": 4480.0,
+            "spent_usd": 4479.97,
+            "holdout_no_email": 47317,
+            "assigned_mens_email": 11757,
+            "assigned_womens_email": 4926
           },
           {
             "budget_pct": 30,
@@ -947,6 +974,15 @@
             "assigned_womens_email": 6850
           },
           {
+            "budget_pct": 45,
+            "total_users": 64000,
+            "budget_cap_usd": 8064.0,
+            "spent_usd": 8063.97,
+            "holdout_no_email": 33715,
+            "assigned_mens_email": 22568,
+            "assigned_womens_email": 7717
+          },
+          {
             "budget_pct": 50,
             "total_users": 64000,
             "budget_cap_usd": 8960.0,
@@ -954,6 +990,15 @@
             "holdout_no_email": 30319,
             "assigned_mens_email": 25246,
             "assigned_womens_email": 8435
+          },
+          {
+            "budget_pct": 55,
+            "total_users": 64000,
+            "budget_cap_usd": 9856.0,
+            "spent_usd": 9855.97,
+            "holdout_no_email": 26993,
+            "assigned_mens_email": 27539,
+            "assigned_womens_email": 9468
           },
           {
             "budget_pct": 60,
@@ -965,6 +1010,24 @@
             "assigned_womens_email": 10834
           },
           {
+            "budget_pct": 65,
+            "total_users": 64000,
+            "budget_cap_usd": 11648.0,
+            "spent_usd": 11004.28,
+            "holdout_no_email": 22812,
+            "assigned_mens_email": 30029,
+            "assigned_womens_email": 11159
+          },
+          {
+            "budget_pct": 70,
+            "total_users": 64000,
+            "budget_cap_usd": 12544.0,
+            "spent_usd": 11004.28,
+            "holdout_no_email": 22812,
+            "assigned_mens_email": 30029,
+            "assigned_womens_email": 11159
+          },
+          {
             "budget_pct": 75,
             "total_users": 64000,
             "budget_cap_usd": 13440.0,
@@ -974,9 +1037,36 @@
             "assigned_womens_email": 11159
           },
           {
+            "budget_pct": 80,
+            "total_users": 64000,
+            "budget_cap_usd": 14336.0,
+            "spent_usd": 11004.28,
+            "holdout_no_email": 22812,
+            "assigned_mens_email": 30029,
+            "assigned_womens_email": 11159
+          },
+          {
+            "budget_pct": 85,
+            "total_users": 64000,
+            "budget_cap_usd": 15232.0,
+            "spent_usd": 11004.28,
+            "holdout_no_email": 22812,
+            "assigned_mens_email": 30029,
+            "assigned_womens_email": 11159
+          },
+          {
             "budget_pct": 90,
             "total_users": 64000,
             "budget_cap_usd": 16128.0,
+            "spent_usd": 11004.28,
+            "holdout_no_email": 22812,
+            "assigned_mens_email": 30029,
+            "assigned_womens_email": 11159
+          },
+          {
+            "budget_pct": 95,
+            "total_users": 64000,
+            "budget_cap_usd": 17024.0,
             "spent_usd": 11004.28,
             "holdout_no_email": 22812,
             "assigned_mens_email": 30029,
@@ -1122,8 +1212,8 @@
         ],
         "runtime_provenance": {
           "evaluation_split": "4-fold stratified out-of-fold (zero train leakage)",
-          "benchmark_seconds": 41.51,
-          "throughput_rows_per_sec": 1542,
+          "benchmark_seconds": 39.8,
+          "throughput_rows_per_sec": 1608,
           "msprt_alpha": 0.05,
           "msprt_looks": 16,
           "msprt_prior_phi": 0.05
@@ -2143,8 +2233,8 @@
         ],
         "runtime_provenance": {
           "evaluation_split": "4-fold stratified out-of-fold (zero train leakage)",
-          "benchmark_seconds": 11.71,
-          "throughput_rows_per_sec": 1025,
+          "benchmark_seconds": 12.72,
+          "throughput_rows_per_sec": 943,
           "msprt_alpha": 0.05,
           "msprt_looks": 16,
           "msprt_prior_phi": 0.05
@@ -2356,7 +2446,50 @@
         },
         "recommended_daily_days_saved_pct": 23.02
       },
-      "corrupted_srm_demo": null,
+      "corrupted_srm_demo": {
+        "corrupted_slice_col": "traffic_segment",
+        "corrupted_slice_val": "Standard Display",
+        "report": {
+          "passed": false,
+          "chi2_stat": 222.76788142970895,
+          "p_value": 2.252448240083207e-50,
+          "total_samples": 164554,
+          "observed_counts": {
+            "0": 26845,
+            "1": 137709
+          },
+          "expected_counts": {
+            "0": 24683.1,
+            "1": 139870.9
+          },
+          "observed_ratios": {
+            "0": 0.16313793648285668,
+            "1": 0.8368620635171433
+          },
+          "expected_ratios": {
+            "0": 0.15,
+            "1": 0.85
+          },
+          "failing_slices": [
+            {
+              "column": "traffic_segment",
+              "segment_value": "Standard Display",
+              "observed_counts": {
+                "0": 8869,
+                "1": 35685
+              },
+              "expected_ratios": {
+                "0": 0.15,
+                "1": 0.85
+              },
+              "chi2_stat": 841.1311077018684,
+              "p_value": 6.161608518628365e-185,
+              "adjusted_p_value": 1.8484825555885096e-184,
+              "passed": false
+            }
+          ]
+        }
+      },
       "aa_peeking_trajectory": {
         "alpha": 0.05,
         "points": [
@@ -3144,8 +3277,8 @@
         ],
         "runtime_provenance": {
           "evaluation_split": "3-fold stratified out-of-fold (zero train leakage)",
-          "benchmark_seconds": 88.75,
-          "throughput_rows_per_sec": 2028,
+          "benchmark_seconds": 89.57,
+          "throughput_rows_per_sec": 2010,
           "msprt_alpha": 0.05,
           "msprt_looks": 16,
           "msprt_prior_phi": 0.05

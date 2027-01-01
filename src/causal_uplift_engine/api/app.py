@@ -97,6 +97,7 @@ def create_app(*, preload_snapshots: dict[str, Any] | None = None) -> FastAPI:
         k = point["targeted_count"]
         n_rows = ds["n_rows"]
         causal_net = point["causal_gross_uplift"] - req.offer_cost * k
+        causal_margin = 1.96 * float(point.get("causal_se", 0.0))
         churn_net = point["churn_gross_uplift"] - req.offer_cost * k
         treat_all_gross = grid[-1]["causal_gross_uplift"]
         treat_all_net = treat_all_gross - req.offer_cost * n_rows
@@ -106,6 +107,8 @@ def create_app(*, preload_snapshots: dict[str, Any] | None = None) -> FastAPI:
             "targeted_count": k,
             "offer_cost": req.offer_cost,
             "causal_net_profit": round(causal_net, 2),
+            "causal_ci_low": round(causal_net - causal_margin, 2),
+            "causal_ci_high": round(causal_net + causal_margin, 2),
             "churn_ml_net_profit": round(churn_net, 2),
             "treat_all_net_profit": round(treat_all_net, 2),
             "profit_lift_over_churn": round(causal_net - churn_net, 2),
