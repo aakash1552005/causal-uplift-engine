@@ -304,6 +304,7 @@ def benchmark_learners(
     treatment: np.ndarray,
     y: np.ndarray,
     treatment_cost: float = 0.0,
+    known_propensity: float | None = None,
     true_tau: np.ndarray | None = None,
     n_splits: int = 4,
     n_bootstrap: int = 50,
@@ -334,7 +335,14 @@ def benchmark_learners(
         x_te = x_arr[te_idx]
 
         # Fit out-of-fold nuisances on training fold only
-        inner_nuis = fit_nuisance_oof(x_tr, t_tr, y_tr, n_splits=3, seed=fold_seed)
+        inner_nuis = fit_nuisance_oof(
+            x_tr,
+            t_tr,
+            y_tr,
+            n_splits=3,
+            known_propensity=known_propensity,
+            seed=fold_seed,
+        )
         # Also evaluate DR pseudo-outcome for held-out test fold using only training nuisances
         ridge0 = RidgeCV().fit(x_tr[t_tr == 0], y_tr[t_tr == 0])
         ridge1 = RidgeCV().fit(x_tr[t_tr == 1], y_tr[t_tr == 1])

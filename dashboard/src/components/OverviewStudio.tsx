@@ -53,6 +53,15 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
 
   const wasteSavedPct = 100 - budgetPct
 
+  const datasetExplainer: Record<string, string> = {
+    hillstrom:
+      'Real experiment: 64,000 online shoppers randomized into Men Promo, Women Promo, or No Email (11 features, winsorized spend).',
+    synthetic:
+      'Controlled counterfactual benchmark: 12,000 customers with known individual lift, Sure Things, and negatively triggered Sleeping Dogs.',
+    criteo:
+      'Real ad-tech trial: 13.98M display ad sessions summarized out-of-core with DuckDB (180,000 stratified sample, 12 browsing features).',
+  }
+
   const quadrantCards = [
     {
       name: 'Persuadables',
@@ -101,6 +110,9 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
             <span className="italic text-atelier-gold-text">the Persuadables</span>
           </h1>
           <p className="text-sm leading-relaxed text-atelier-slate">{dataset.subtitle}</p>
+          <p className="text-xs text-atelier-charcoal/80">
+            {datasetExplainer[dataset.dataset_id] ?? ''}
+          </p>
         </div>
 
         <div className="flex shrink-0 items-center gap-8 border-t border-atelier-border pt-4 md:border-t-0 md:pt-0">

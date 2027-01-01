@@ -24,9 +24,9 @@ All metrics below were produced reproducibly by `causal_uplift_engine.benchmarks
 
 | Track | Corpus Scale | Trust & Power | Top Causal Learner | Policy ROI (35% Budget) vs. Treat All / Churn ML |
 | :--- | :--- | :--- | :--- | :--- |
-| **Hillstrom Retail E-Mail** *(Real RCT)* | `64,000` users (`2:1` split) | SRM `PASS` (`p = 0.8187`) | **DR-Learner** (`Qini = 0.0578`), **S-Learner** (`ERUPT = +\$3,306`) vs. Churn (`-0.0007`) | **+\$1,349 Net** vs. `+\$484` Churn ML & `-\$3,545` Treat All |
-| **Criteo Ad Bidding Trial** *(Real RCT, DuckDB)* | `13,979,592` rows total (`180k` ML sample) | SRM `PASS` (`p = 0.3062`), **CUPAC `-23.0%` var** vs. `-1.3%` CUPED | **DML R-Learner** (`Qini = 0.0436`, `ERUPT = +\$10,913`, `Cal MAE = 0.0334`) | **+\$4,612 Net** vs. `-\$8,694` Treat All (Churn Cal MAE `0.4848` vs `0.0334`) |
-| **Retention Stress-Test** *(Known-Truth DGP)* | `12,000` users (injected Sleeping Dogs) | SRM `PASS` (`p = 0.2896`), **CUPAC `-25.0%` var** vs. `-11.1%` CUPED | **DR-Learner** (`Qini = 3.2636`), **Causal Forest** (`PEHE = 6.9592`, `ERUPT = +\$78,029`) | **+\$60,736 Net** vs. `+\$15,501` Churn ML & `+\$28,753` Treat All |
+| **E-Commerce Promo Campaign** *(Hillstrom Real RCT, 99.5% Winsorized Spend)* | `64,000` users (`2:1` split) | SRM `PASS` (`p = 0.8187`) | **X-Learner** (`Qini = 0.0364`), **Causal Forest** (`ERUPT = +\$490`) vs. Churn (`-0.0007`) | **+\$2,755 Net** vs. `-\$474` Churn ML & `-\$1,053` Treat All |
+| **Ad Bidding Scale Trial** *(Criteo AI Lab Real RCT, DuckDB)* | `13,979,592` rows total (`180k` ML sample) | SRM `PASS` (`p = 0.3062`), **CUPAC `-23.0%` var** vs. `-1.3%` CUPED | **DR-Learner** (`Qini = 0.0425`, `ERUPT = +\$11,501`) | **+\$5,959 Net** vs. `-\$9,206` Treat All |
+| **Retention Stress-Test Sim** *(Known-Truth DGP)* | `12,000` users (injected Sleeping Dogs) | SRM `PASS` (`p = 0.2896`), **CUPAC `-25.0%` var** vs. `-11.1%` CUPED | **Causal Forest** (`Qini = 3.3146`, `ERUPT = +\$76,537`) | **+\$54,882 Net** vs. `+\$14,722` Churn ML & `+\$27,433` Treat All |
 
 - **Hillstrom Multi-Arm Knapsack Allocation** (`$16,000` cap across `No E-Mail`, `Mens`, `Womens`): allocates `24,531` Mens + `9,020` Womens + `30,449` Holdout (`\$15,999.95` spent).
 - **Sensitivity & Refutation Gates:** All tracks pass *Placebo Treatment Permutation*, *Random Common Cause Injection*, and *80% Data Subset Stability*.

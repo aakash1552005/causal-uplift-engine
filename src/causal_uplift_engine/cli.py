@@ -69,9 +69,7 @@ def analyze(
         for c in df.select_dtypes(include=["number"]).columns
         if c not in {outcome_col, treatment_col, pre_outcome_col}
     ][:8]
-    slice_cols = [
-        c for c in df.select_dtypes(exclude=["number", "bool", "datetime"]).columns
-    ][:2]
+    slice_cols = [c for c in df.select_dtypes(exclude=["number", "bool", "datetime"]).columns][:2]
     report = analyze_experiment(
         df,
         outcome_col=outcome_col,

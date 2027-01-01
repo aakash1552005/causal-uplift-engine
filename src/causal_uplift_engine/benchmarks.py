@@ -133,6 +133,7 @@ def evaluate_dataset_snapshot(
     slider_max_cost: float = 3.00,
     slider_step_cost: float = 0.25,
     unit_value_multiplier: float = 1.0,
+    winsorize_upper_quantile: float | None = None,
     true_tau_col: str | None = None,
     true_quadrant_col: str | None = None,
     total_corpus_rows: int | None = None,
@@ -145,6 +146,9 @@ def evaluate_dataset_snapshot(
     x_df = df[feature_cols]
     t_arr = df[treatment_col].to_numpy(dtype=int)
     y_arr = df[outcome_col].to_numpy(dtype=float) * unit_value_multiplier
+    if winsorize_upper_quantile is not None:
+        cap_val = float(np.quantile(y_arr, winsorize_upper_quantile))
+        y_arr = np.clip(y_arr, None, cap_val)
     true_tau = (
         df[true_tau_col].to_numpy(dtype=float) * unit_value_multiplier
         if true_tau_col and true_tau_col in df.columns
@@ -173,11 +177,18 @@ def evaluate_dataset_snapshot(
     )
     aa_peeking = _build_aa_peeking_trajectory(seed=seed + 100)
 
+    known_prop = (
+        float(expected_ratios[1]) / float(sum(expected_ratios.values()))
+        if expected_ratios and 1 in expected_ratios
+        else None
+    )
+
     bench_rows, oof_scores = benchmark_learners(
         x=x_df,
         treatment=t_arr,
         y=y_arr,
         treatment_cost=default_offer_cost,
+        known_propensity=known_prop,
         true_tau=true_tau,
         n_splits=n_splits,
         n_bootstrap=n_bootstrap,
@@ -188,7 +199,14 @@ def evaluate_dataset_snapshot(
     best_scores = oof_scores[best_causal.model_name]
     churn_scores = oof_scores["Churn ML Baseline"]
 
-    nuis = fit_nuisance_oof(x=x_df, treatment=t_arr, y=y_arr, n_splits=3, seed=seed)
+    nuis = fit_nuisance_oof(
+        x=x_df,
+        treatment=t_arr,
+        y=y_arr,
+        n_splits=3,
+        known_propensity=known_prop,
+        seed=seed,
+    )
 
     budget_grid = simulate_budget_grid(
         y=y_arr,
@@ -309,8 +327,11 @@ def generate_all_snapshots(
     hill_multi_meta = _evaluate_hillstrom_multi_arm()
     snapshots["hillstrom"] = evaluate_dataset_snapshot(
         dataset_id="hillstrom",
-        title="Hillstrom Retail E-Mail (64,000 Users)",
-        subtitle="Real 3-arm randomized e-commerce campaign measuring conversion & spend uplift",
+        title="E-Commerce Promo Campaign (64,000 Real)",
+        subtitle=(
+            "Kevin Hillstrom MineThatData 3-arm email RCT · 99.5th-pct winsorized spend ROI "
+            "(Kohavi et al. outlier cap)"
+        ),
         df=hill_df,
         feature_cols=hill_cols,
         outcome_col="spend",
@@ -318,10 +339,11 @@ def generate_all_snapshots(
         pre_outcome_col="pre_spend_proxy",
         slice_col="channel",
         expected_ratios={0: 1.0 / 3.0, 1: 2.0 / 3.0},
-        default_offer_cost=0.65,
-        slider_min_cost=0.10,
-        slider_max_cost=1.50,
+        default_offer_cost=0.28,
+        slider_min_cost=0.05,
+        slider_max_cost=0.80,
         slider_step_cost=0.05,
+        winsorize_upper_quantile=0.995,
         extra_meta={"multi_arm_allocation": hill_multi_meta},
         n_splits=4,
         n_bootstrap=40,
@@ -333,8 +355,11 @@ def generate_all_snapshots(
     syn_cols = ["recency_days", "history_spend", "engagement_score", "tenure_months"]
     snapshots["synthetic"] = evaluate_dataset_snapshot(
         dataset_id="synthetic",
-        title="Retention Stress-Test Cohort (12,000 Users)",
-        subtitle="Known-truth simulation with Persuadables, Sure Things, and -25% Sleeping Dogs",
+        title="Retention Stress-Test Sim (12,000 Users)",
+        subtitle=(
+            "Known-truth counterfactual simulation testing Persuadables, Sure Things & "
+            "-25% Sleeping Dogs"
+        ),
         df=syn_df,
         feature_cols=syn_cols,
         outcome_col="revenue",
@@ -364,10 +389,10 @@ def generate_all_snapshots(
         # Scale visit ($12 expected landing-page value) to make cost sliders intuitive
         snapshots["criteo"] = evaluate_dataset_snapshot(
             dataset_id="criteo",
-            title="Criteo Ad Bidding Trial (13.98M Total)",
+            title="Ad Bidding Scale Trial (13.98M Real)",
             subtitle=(
-                "DuckDB out-of-core query across 13.98M randomized digital ad trials "
-                "(180k ML sample)"
+                "Criteo AI Lab randomized display ads · 13.98M trials summarized via DuckDB "
+                "(180k stratified ML sample)"
             ),
             df=c_df,
             feature_cols=c_cols,

@@ -4,17 +4,17 @@
   "datasets": {
     "hillstrom": {
       "dataset_id": "hillstrom",
-      "title": "Hillstrom Retail E-Mail (64,000 Users)",
-      "subtitle": "Real 3-arm randomized e-commerce campaign measuring conversion & spend uplift",
+      "title": "E-Commerce Promo Campaign (64,000 Real)",
+      "subtitle": "Kevin Hillstrom MineThatData 3-arm email RCT \u00b7 99.5th-pct winsorized spend ROI (Kohavi et al. outlier cap)",
       "n_rows": 64000,
       "total_corpus_rows": 64000,
-      "default_offer_cost": 0.65,
+      "default_offer_cost": 0.28,
       "slider_config": {
-        "min_cost": 0.1,
-        "max_cost": 1.5,
+        "min_cost": 0.05,
+        "max_cost": 0.8,
         "step_cost": 0.05
       },
-      "best_model_name": "DR-Learner",
+      "best_model_name": "X-Learner",
       "experiment": {
         "n_total": 64000,
         "outcome_col": "_scaled_y",
@@ -95,55 +95,55 @@
         },
         "raw_estimate": {
           "method": "raw",
-          "ate": 0.596796,
-          "se": 0.112556,
-          "ci_low": 0.376185,
-          "ci_high": 0.817407,
-          "p_value": 1.1483719230445045e-07,
-          "raw_se": 0.112556,
+          "ate": 0.256892,
+          "se": 0.041628,
+          "ci_low": 0.175301,
+          "ci_high": 0.338483,
+          "p_value": 6.826703181729071e-10,
+          "raw_se": 0.041628,
           "variance_reduction_pct": 0.0,
           "sample_size_savings_pct": 0.0,
           "significant": true
         },
         "cuped": {
           "method": "cuped",
-          "ate": 0.594496,
-          "se": 0.112539,
-          "ci_low": 0.373919,
-          "ci_high": 0.815072,
-          "p_value": 1.2783642965127779e-07,
-          "raw_se": 0.112556,
-          "variance_reduction_pct": 0.03,
-          "sample_size_savings_pct": 0.03,
+          "ate": 0.255814,
+          "se": 0.041614,
+          "ci_low": 0.17425,
+          "ci_high": 0.337379,
+          "p_value": 7.937822699918721e-10,
+          "raw_se": 0.041628,
+          "variance_reduction_pct": 0.07,
+          "sample_size_savings_pct": 0.07,
           "significant": true
         },
         "cupac": {
           "method": "cupac",
-          "ate": 0.59438,
-          "se": 0.112542,
-          "ci_low": 0.373798,
-          "ci_high": 0.814962,
-          "p_value": 1.2865440874780577e-07,
-          "raw_se": 0.112556,
-          "variance_reduction_pct": 0.03,
-          "sample_size_savings_pct": 0.03,
+          "ate": 0.255954,
+          "se": 0.041617,
+          "ci_low": 0.174383,
+          "ci_high": 0.337524,
+          "p_value": 7.794213146096552e-10,
+          "raw_se": 0.041628,
+          "variance_reduction_pct": 0.05,
+          "sample_size_savings_pct": 0.05,
           "significant": true
         },
         "sequential": {
           "n_total": 64000,
           "n_control": 21306,
           "n_treated": 42694,
-          "ate": 0.596796,
-          "se": 0.11256,
-          "naive_p_value": 1.1483719230445045e-07,
+          "ate": 0.256892,
+          "se": 0.041629,
+          "naive_p_value": 6.826703181729071e-10,
           "naive_significant": true,
-          "msprt_lambda": 41885.2196,
-          "always_valid_p_value": 2.387477036330778e-05,
-          "ci_low": 0.194083,
-          "ci_high": 0.999509,
+          "msprt_lambda": 6226169.0107,
+          "always_valid_p_value": 1.606124084149114e-07,
+          "ci_low": 0.108224,
+          "ci_high": 0.40556,
           "significant": true
         },
-        "recommended_daily_days_saved_pct": 0.03
+        "recommended_daily_days_saved_pct": 0.05
       },
       "corrupted_srm_demo": {
         "corrupted_slice_col": "channel",
@@ -372,80 +372,80 @@
       },
       "models": [
         {
-          "model_name": "DR-Learner",
-          "qini": 0.057751,
-          "qini_ci_low": -0.031369,
-          "qini_ci_high": 0.09018,
-          "auuc": 0.355898,
-          "aucc": 0.030898,
-          "erupt_net_value": 1593.49,
-          "decile_calibration_mae": 0.6704,
-          "pehe": null
-        },
-        {
-          "model_name": "S-Learner",
-          "qini": 0.057624,
-          "qini_ci_low": -0.002593,
-          "qini_ci_high": 0.103532,
-          "auuc": 0.356162,
-          "aucc": 0.031162,
-          "erupt_net_value": 3306.1,
-          "decile_calibration_mae": 0.5074,
-          "pehe": null
-        },
-        {
           "model_name": "X-Learner",
-          "qini": 0.050924,
-          "qini_ci_low": 0.005957,
-          "qini_ci_high": 0.122363,
-          "auuc": 0.349003,
-          "aucc": 0.024003,
-          "erupt_net_value": 1520.65,
-          "decile_calibration_mae": 0.9452,
+          "qini": 0.036426,
+          "qini_ci_low": 0.013661,
+          "qini_ci_high": 0.056016,
+          "auuc": 0.164786,
+          "aucc": 0.024786,
+          "erupt_net_value": 3566.07,
+          "decile_calibration_mae": 0.28,
           "pehe": null
         },
         {
           "model_name": "DML (R-Learner)",
-          "qini": 0.042753,
-          "qini_ci_low": -0.045084,
-          "qini_ci_high": 0.080926,
-          "auuc": 0.341545,
-          "aucc": 0.016545,
-          "erupt_net_value": 2336.96,
-          "decile_calibration_mae": 0.6353,
+          "qini": 0.022294,
+          "qini_ci_low": -0.00757,
+          "qini_ci_high": 0.040836,
+          "auuc": 0.150804,
+          "aucc": 0.010804,
+          "erupt_net_value": 1421.1,
+          "decile_calibration_mae": 0.1905,
+          "pehe": null
+        },
+        {
+          "model_name": "DR-Learner",
+          "qini": 0.021491,
+          "qini_ci_low": -0.004348,
+          "qini_ci_high": 0.04456,
+          "auuc": 0.149926,
+          "aucc": 0.009926,
+          "erupt_net_value": 189.27,
+          "decile_calibration_mae": 0.2273,
           "pehe": null
         },
         {
           "model_name": "T-Learner",
-          "qini": 0.021373,
-          "qini_ci_low": -0.053554,
-          "qini_ci_high": 0.083198,
-          "auuc": 0.319797,
-          "aucc": -0.005203,
-          "erupt_net_value": -462.83,
-          "decile_calibration_mae": 1.2599,
+          "qini": 0.018689,
+          "qini_ci_low": 0.001378,
+          "qini_ci_high": 0.034325,
+          "auuc": 0.147133,
+          "aucc": 0.007133,
+          "erupt_net_value": 350.84,
+          "decile_calibration_mae": 0.4837,
+          "pehe": null
+        },
+        {
+          "model_name": "S-Learner",
+          "qini": 0.016066,
+          "qini_ci_low": -0.008405,
+          "qini_ci_high": 0.039567,
+          "auuc": 0.144573,
+          "aucc": 0.004573,
+          "erupt_net_value": 1511.2,
+          "decile_calibration_mae": 0.2027,
           "pehe": null
         },
         {
           "model_name": "Causal Forest",
-          "qini": 0.01934,
-          "qini_ci_low": -0.033532,
-          "qini_ci_high": 0.074914,
-          "auuc": 0.317305,
-          "aucc": -0.007695,
-          "erupt_net_value": 2931.25,
-          "decile_calibration_mae": 0.2971,
+          "qini": 0.005016,
+          "qini_ci_low": -0.021671,
+          "qini_ci_high": 0.025541,
+          "auuc": 0.133654,
+          "aucc": -0.006346,
+          "erupt_net_value": 516.51,
+          "decile_calibration_mae": 0.1203,
           "pehe": null
         },
         {
           "model_name": "Churn ML Baseline",
-          "qini": -0.000654,
-          "qini_ci_low": -0.061436,
-          "qini_ci_high": 0.064307,
-          "auuc": 0.297727,
-          "aucc": -0.027273,
-          "erupt_net_value": -1833.07,
-          "decile_calibration_mae": 0.6425,
+          "qini": -0.000702,
+          "qini_ci_low": -0.025261,
+          "qini_ci_high": 0.022527,
+          "auuc": 0.127746,
+          "aucc": -0.012254,
+          "erupt_net_value": -1264.46,
+          "decile_calibration_mae": 0.3091,
           "pehe": null
         }
       ],
@@ -453,327 +453,327 @@
         {
           "budget_pct": 5,
           "targeted_count": 3200,
-          "causal_gross_uplift": 921.17,
-          "churn_gross_uplift": 2999.74,
-          "causal_net_profit": -1158.83,
-          "churn_ml_net_profit": 919.74,
-          "random_net_profit": -177.24,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 239.33,
+          "churn_gross_uplift": 1604.97,
+          "causal_net_profit": -656.67,
+          "churn_ml_net_profit": 708.97,
+          "random_net_profit": -52.64,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 10,
           "targeted_count": 6400,
-          "causal_gross_uplift": 4685.31,
-          "churn_gross_uplift": 2102.04,
-          "causal_net_profit": 525.31,
-          "churn_ml_net_profit": -2057.96,
-          "random_net_profit": -354.47,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 2393.47,
+          "churn_gross_uplift": 3699.93,
+          "causal_net_profit": 601.47,
+          "churn_ml_net_profit": 1907.93,
+          "random_net_profit": -105.28,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 15,
           "targeted_count": 9600,
-          "causal_gross_uplift": 8099.78,
-          "churn_gross_uplift": 5589.34,
-          "causal_net_profit": 1859.78,
-          "churn_ml_net_profit": -650.66,
-          "random_net_profit": -531.71,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 3624.11,
+          "churn_gross_uplift": 5064.83,
+          "causal_net_profit": 936.11,
+          "churn_ml_net_profit": 2376.83,
+          "random_net_profit": -157.93,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 20,
           "targeted_count": 12800,
-          "causal_gross_uplift": 9675.75,
-          "churn_gross_uplift": 6772.61,
-          "causal_net_profit": 1355.75,
-          "churn_ml_net_profit": -1547.39,
-          "random_net_profit": -708.95,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 5686.16,
+          "churn_gross_uplift": 4135.08,
+          "causal_net_profit": 2102.16,
+          "churn_ml_net_profit": 551.08,
+          "random_net_profit": -210.57,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 25,
           "targeted_count": 16000,
-          "causal_gross_uplift": 12381.9,
-          "churn_gross_uplift": 8125.67,
-          "causal_net_profit": 1981.9,
-          "churn_ml_net_profit": -2274.33,
-          "random_net_profit": -886.18,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 6644.65,
+          "churn_gross_uplift": 4728.02,
+          "causal_net_profit": 2164.65,
+          "churn_ml_net_profit": 248.02,
+          "random_net_profit": -263.21,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 30,
           "targeted_count": 19200,
-          "causal_gross_uplift": 14912.0,
-          "churn_gross_uplift": 8918.83,
-          "causal_net_profit": 2432.0,
-          "churn_ml_net_profit": -3561.17,
-          "random_net_profit": -1063.42,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 7880.81,
+          "churn_gross_uplift": 5894.91,
+          "causal_net_profit": 2504.81,
+          "churn_ml_net_profit": 518.91,
+          "random_net_profit": -315.85,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 35,
           "targeted_count": 22400,
-          "causal_gross_uplift": 15909.32,
-          "churn_gross_uplift": 15043.83,
-          "causal_net_profit": 1349.32,
-          "churn_ml_net_profit": 483.83,
-          "random_net_profit": -1240.66,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 9027.49,
+          "churn_gross_uplift": 5798.15,
+          "causal_net_profit": 2755.49,
+          "churn_ml_net_profit": -473.85,
+          "random_net_profit": -368.49,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 40,
           "targeted_count": 25600,
-          "causal_gross_uplift": 17523.53,
-          "churn_gross_uplift": 14760.11,
-          "causal_net_profit": 883.53,
-          "churn_ml_net_profit": -1879.89,
-          "random_net_profit": -1417.89,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 10640.34,
+          "churn_gross_uplift": 6344.4,
+          "causal_net_profit": 3472.34,
+          "churn_ml_net_profit": -823.6,
+          "random_net_profit": -421.13,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 45,
           "targeted_count": 28800,
-          "causal_gross_uplift": 23515.46,
-          "churn_gross_uplift": 15618.1,
-          "causal_net_profit": 4795.46,
-          "churn_ml_net_profit": -3101.9,
-          "random_net_profit": -1595.13,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 11771.8,
+          "churn_gross_uplift": 6664.23,
+          "causal_net_profit": 3707.8,
+          "churn_ml_net_profit": -1399.77,
+          "random_net_profit": -473.78,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 50,
           "targeted_count": 32000,
-          "causal_gross_uplift": 26413.85,
-          "churn_gross_uplift": 17330.41,
-          "causal_net_profit": 5613.85,
-          "churn_ml_net_profit": -3469.59,
-          "random_net_profit": -1772.37,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 12674.9,
+          "churn_gross_uplift": 7503.12,
+          "causal_net_profit": 3714.9,
+          "churn_ml_net_profit": -1456.88,
+          "random_net_profit": -526.42,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 55,
           "targeted_count": 35200,
-          "causal_gross_uplift": 25091.24,
-          "churn_gross_uplift": 21996.13,
-          "causal_net_profit": 2211.24,
-          "churn_ml_net_profit": -883.87,
-          "random_net_profit": -1949.6,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 13596.01,
+          "churn_gross_uplift": 8484.2,
+          "causal_net_profit": 3740.01,
+          "churn_ml_net_profit": -1371.8,
+          "random_net_profit": -579.06,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 60,
           "targeted_count": 38400,
-          "causal_gross_uplift": 28243.57,
-          "churn_gross_uplift": 23311.22,
-          "causal_net_profit": 3283.57,
-          "churn_ml_net_profit": -1648.78,
-          "random_net_profit": -2126.84,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 13477.76,
+          "churn_gross_uplift": 9519.58,
+          "causal_net_profit": 2725.76,
+          "churn_ml_net_profit": -1232.42,
+          "random_net_profit": -631.7,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 65,
           "targeted_count": 41600,
-          "causal_gross_uplift": 31784.66,
-          "churn_gross_uplift": 24805.69,
-          "causal_net_profit": 4744.66,
-          "churn_ml_net_profit": -2234.31,
-          "random_net_profit": -2304.08,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 14580.83,
+          "churn_gross_uplift": 11107.66,
+          "causal_net_profit": 2932.83,
+          "churn_ml_net_profit": -540.34,
+          "random_net_profit": -684.34,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 70,
           "targeted_count": 44800,
-          "causal_gross_uplift": 33521.08,
-          "churn_gross_uplift": 29085.24,
-          "causal_net_profit": 4401.08,
-          "churn_ml_net_profit": -34.76,
-          "random_net_profit": -2481.31,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 14266.52,
+          "churn_gross_uplift": 11677.6,
+          "causal_net_profit": 1722.52,
+          "churn_ml_net_profit": -866.4,
+          "random_net_profit": -736.98,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 75,
           "targeted_count": 48000,
-          "causal_gross_uplift": 35849.84,
-          "churn_gross_uplift": 30249.59,
-          "causal_net_profit": 4649.84,
-          "churn_ml_net_profit": -950.41,
-          "random_net_profit": -2658.55,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 15390.67,
+          "churn_gross_uplift": 12987.21,
+          "causal_net_profit": 1950.67,
+          "churn_ml_net_profit": -452.79,
+          "random_net_profit": -789.63,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 80,
           "targeted_count": 51200,
-          "causal_gross_uplift": 39367.35,
-          "churn_gross_uplift": 33633.49,
-          "causal_net_profit": 6087.35,
-          "churn_ml_net_profit": 353.49,
-          "random_net_profit": -2835.78,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 15346.53,
+          "churn_gross_uplift": 14329.85,
+          "causal_net_profit": 1010.53,
+          "churn_ml_net_profit": -6.15,
+          "random_net_profit": -842.27,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 85,
           "targeted_count": 54400,
-          "causal_gross_uplift": 38152.24,
-          "churn_gross_uplift": 32600.58,
-          "causal_net_profit": 2792.24,
-          "churn_ml_net_profit": -2759.42,
-          "random_net_profit": -3013.02,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 15321.91,
+          "churn_gross_uplift": 14578.36,
+          "causal_net_profit": 89.91,
+          "churn_ml_net_profit": -653.64,
+          "random_net_profit": -894.91,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 90,
           "targeted_count": 57600,
-          "causal_gross_uplift": 37204.09,
-          "churn_gross_uplift": 35340.15,
-          "causal_net_profit": -235.91,
-          "churn_ml_net_profit": -2099.85,
-          "random_net_profit": -3190.26,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 15929.6,
+          "churn_gross_uplift": 14565.11,
+          "causal_net_profit": -198.4,
+          "churn_ml_net_profit": -1562.89,
+          "random_net_profit": -947.55,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 95,
           "targeted_count": 60800,
-          "causal_gross_uplift": 37635.76,
-          "churn_gross_uplift": 37538.03,
-          "causal_net_profit": -1884.24,
-          "churn_ml_net_profit": -1981.97,
-          "random_net_profit": -3367.49,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 17184.05,
+          "churn_gross_uplift": 15601.88,
+          "causal_net_profit": 160.05,
+          "churn_ml_net_profit": -1422.12,
+          "random_net_profit": -1000.19,
+          "treat_all_net_profit": -1052.84
         },
         {
           "budget_pct": 100,
           "targeted_count": 64000,
-          "causal_gross_uplift": 38055.27,
-          "churn_gross_uplift": 38055.27,
-          "causal_net_profit": -3544.73,
-          "churn_ml_net_profit": -3544.73,
-          "random_net_profit": -3544.73,
-          "treat_all_net_profit": -3544.73
+          "causal_gross_uplift": 16867.16,
+          "churn_gross_uplift": 16867.16,
+          "causal_net_profit": -1052.84,
+          "churn_ml_net_profit": -1052.84,
+          "random_net_profit": -1052.84,
+          "treat_all_net_profit": -1052.84
         }
       ],
       "deciles": [
         {
           "decile": 1,
           "label": "D1",
-          "predicted_uplift": 2.63984,
-          "observed_uplift": 0.78115,
+          "predicted_uplift": 1.28736,
+          "observed_uplift": 0.35416,
           "count": 6400
         },
         {
           "decile": 2,
           "label": "D2",
-          "predicted_uplift": 1.25314,
-          "observed_uplift": 0.75277,
+          "predicted_uplift": 0.64856,
+          "observed_uplift": 0.51453,
           "count": 6400
         },
         {
           "decile": 3,
           "label": "D3",
-          "predicted_uplift": 0.96814,
-          "observed_uplift": 0.78682,
+          "predicted_uplift": 0.48571,
+          "observed_uplift": 0.33197,
           "count": 6400
         },
         {
           "decile": 4,
           "label": "D4",
-          "predicted_uplift": 0.77184,
-          "observed_uplift": 0.39222,
+          "predicted_uplift": 0.39232,
+          "observed_uplift": 0.42222,
           "count": 6400
         },
         {
           "decile": 5,
           "label": "D5",
-          "predicted_uplift": 0.62199,
-          "observed_uplift": 1.34842,
+          "predicted_uplift": 0.32157,
+          "observed_uplift": 0.32882,
           "count": 6400
         },
         {
           "decile": 6,
           "label": "D6",
-          "predicted_uplift": 0.49118,
-          "observed_uplift": 0.27122,
+          "predicted_uplift": 0.25817,
+          "observed_uplift": 0.13087,
           "count": 6400
         },
         {
           "decile": 7,
           "label": "D7",
-          "predicted_uplift": 0.36811,
-          "observed_uplift": 0.80965,
+          "predicted_uplift": 0.18619,
+          "observed_uplift": 0.12096,
           "count": 6400
         },
         {
           "decile": 8,
           "label": "D8",
-          "predicted_uplift": 0.21742,
-          "observed_uplift": 0.85824,
+          "predicted_uplift": 0.0867,
+          "observed_uplift": 0.14025,
           "count": 6400
         },
         {
           "decile": 9,
           "label": "D9",
-          "predicted_uplift": -0.02502,
-          "observed_uplift": -0.31534,
+          "predicted_uplift": -0.10066,
+          "observed_uplift": 0.0875,
           "count": 6400
         },
         {
           "decile": 10,
           "label": "D10",
-          "predicted_uplift": -1.20673,
-          "observed_uplift": 0.25823,
+          "predicted_uplift": -0.98232,
+          "observed_uplift": 0.1258,
           "count": 6400
         }
       ],
       "quadrants": {
         "persuadables_pct": 34.0,
-        "sure_things_pct": 27.1,
-        "lost_causes_pct": 26.9,
+        "sure_things_pct": 27.2,
+        "lost_causes_pct": 26.8,
         "sleeping_dogs_pct": 12.0,
-        "sleeping_dogs_count": 7677
+        "sleeping_dogs_count": 7680
       },
       "refutation": {
         "tests": [
           {
             "test_name": "Placebo Treatment Permutation",
-            "estimated_effect": 0.5946,
-            "refuted_effect": 0.1569,
-            "p_value": 0.2062,
+            "estimated_effect": 0.265,
+            "refuted_effect": 0.0533,
+            "p_value": 0.2376,
             "passed": true,
             "summary": "Shuffled treatment collapses causal signal near zero."
           },
           {
             "test_name": "Random Common Cause Injection",
-            "estimated_effect": 0.5946,
-            "refuted_effect": 0.6089,
-            "p_value": 0.93,
+            "estimated_effect": 0.265,
+            "refuted_effect": 0.2568,
+            "p_value": 0.8908,
             "passed": true,
             "summary": "Adding random noise covariates leaves doubly-robust ATE stable."
           },
           {
             "test_name": "80% Data Subset Stability",
-            "estimated_effect": 0.5946,
-            "refuted_effect": 0.5631,
-            "p_value": 0.8529,
+            "estimated_effect": 0.265,
+            "refuted_effect": 0.2441,
+            "p_value": 0.7371,
             "passed": true,
             "summary": "Effect estimate holds consistently on random 80% subsample."
           }
         ],
         "sensitivity": {
-          "robustness_value_rv": 0.02,
-          "robustness_value_alpha": 0.0124,
-          "max_confounding_before_flip_pct": 2.0,
-          "interpretation": "An unobserved confounder would need to explain at least 2.0% of residual variance in BOTH treatment & outcome to drive causal effect to zero (net ATE after cost = -0.06)."
+          "robustness_value_rv": 0.0246,
+          "robustness_value_alpha": 0.017,
+          "max_confounding_before_flip_pct": 2.46,
+          "interpretation": "An unobserved confounder would need to explain at least 2.5% of residual variance in BOTH treatment & outcome to drive causal effect to zero (net ATE after cost = -0.01)."
         }
       },
       "policy_rules": {
-        "sql_where_clause": "(history <= 475.71 AND history_log <= 4.00 AND recency <= 4.50) OR\n  (history > 475.71 AND channel_phone <= 0.50 AND history_log <= 6.87) OR\n  (history > 475.71 AND channel_phone <= 0.50 AND history_log > 6.87) OR\n  (history > 475.71 AND channel_phone > 0.50 AND history_log <= 6.57)",
+        "sql_where_clause": "(history <= 542.64 AND newbie > 0.50 AND history <= 54.13) OR\n  (history > 542.64 AND channel_phone <= 0.50 AND recency <= 3.50) OR\n  (history > 542.64 AND channel_phone <= 0.50 AND recency > 3.50) OR\n  (history > 542.64 AND channel_phone > 0.50)",
         "rule_lines": [
-          "TREAT IF history <= 475.71 AND history_log <= 4.00 AND recency <= 4.50  [avg net lift: +$0.63/user, n=4413]",
-          "TREAT IF history > 475.71 AND channel_phone <= 0.50 AND history_log <= 6.87  [avg net lift: +$0.65/user, n=5188]",
-          "TREAT IF history > 475.71 AND channel_phone <= 0.50 AND history_log > 6.87  [avg net lift: +$2.25/user, n=1066]",
-          "TREAT IF history > 475.71 AND channel_phone > 0.50 AND history_log <= 6.57  [avg net lift: +$0.41/user, n=1590]"
+          "TREAT IF history <= 542.64 AND newbie > 0.50 AND history <= 54.13  [avg net lift: +$0.09/user, n=6807]",
+          "TREAT IF history > 542.64 AND channel_phone <= 0.50 AND recency <= 3.50  [avg net lift: +$0.58/user, n=2872]",
+          "TREAT IF history > 542.64 AND channel_phone <= 0.50 AND recency > 3.50  [avg net lift: +$0.29/user, n=1939]",
+          "TREAT IF history > 542.64 AND channel_phone > 0.50  [avg net lift: +$0.06/user, n=2035]"
         ],
-        "predicted_policy_value": 9238.54,
-        "sleeping_dogs_blocked": 36495
+        "predicted_policy_value": 2968.2,
+        "sleeping_dogs_blocked": 30939
       },
       "extra_meta": {
         "multi_arm_allocation": {
@@ -788,8 +788,8 @@
     },
     "synthetic": {
       "dataset_id": "synthetic",
-      "title": "Retention Stress-Test Cohort (12,000 Users)",
-      "subtitle": "Known-truth simulation with Persuadables, Sure Things, and -25% Sleeping Dogs",
+      "title": "Retention Stress-Test Sim (12,000 Users)",
+      "subtitle": "Known-truth counterfactual simulation testing Persuadables, Sure Things & -25% Sleeping Dogs",
       "n_rows": 12000,
       "total_corpus_rows": 12000,
       "default_offer_cost": 6.0,
@@ -798,7 +798,7 @@
         "max_cost": 15.0,
         "step_cost": 0.5
       },
-      "best_model_name": "DR-Learner",
+      "best_model_name": "Causal Forest",
       "experiment": {
         "n_total": 12000,
         "outcome_col": "_scaled_y",
@@ -1142,15 +1142,26 @@
       },
       "models": [
         {
+          "model_name": "Causal Forest",
+          "qini": 3.314644,
+          "qini_ci_low": 2.830765,
+          "qini_ci_high": 3.680012,
+          "auuc": 7.458996,
+          "aucc": 4.458996,
+          "erupt_net_value": 76537.42,
+          "decile_calibration_mae": 2.2596,
+          "pehe": 6.674
+        },
+        {
           "model_name": "DR-Learner",
-          "qini": 3.263602,
-          "qini_ci_low": 2.806022,
-          "qini_ci_high": 3.560043,
-          "auuc": 7.422542,
-          "aucc": 4.422542,
-          "erupt_net_value": 72623.53,
-          "decile_calibration_mae": 1.3799,
-          "pehe": 7.6101
+          "qini": 3.229569,
+          "qini_ci_low": 2.741167,
+          "qini_ci_high": 3.565423,
+          "auuc": 7.387446,
+          "aucc": 4.387446,
+          "erupt_net_value": 74435.18,
+          "decile_calibration_mae": 1.674,
+          "pehe": 7.3625
         },
         {
           "model_name": "S-Learner",
@@ -1164,26 +1175,15 @@
           "pehe": 7.62
         },
         {
-          "model_name": "Causal Forest",
-          "qini": 3.202378,
-          "qini_ci_low": 2.685963,
-          "qini_ci_high": 3.475585,
-          "auuc": 7.352675,
-          "aucc": 4.352675,
-          "erupt_net_value": 78028.7,
-          "decile_calibration_mae": 1.967,
-          "pehe": 6.9592
-        },
-        {
           "model_name": "DML (R-Learner)",
-          "qini": 3.125268,
-          "qini_ci_low": 2.661658,
-          "qini_ci_high": 3.481372,
-          "auuc": 7.285896,
-          "aucc": 4.285896,
-          "erupt_net_value": 72879.75,
-          "decile_calibration_mae": 1.5945,
-          "pehe": 7.5456
+          "qini": 3.152834,
+          "qini_ci_low": 2.709763,
+          "qini_ci_high": 3.506508,
+          "auuc": 7.305055,
+          "aucc": 4.305055,
+          "erupt_net_value": 73721.83,
+          "decile_calibration_mae": 1.8647,
+          "pehe": 7.3468
         },
         {
           "model_name": "X-Learner",
@@ -1223,273 +1223,273 @@
         {
           "budget_pct": 5,
           "targeted_count": 600,
-          "causal_gross_uplift": 13489.92,
-          "churn_gross_uplift": 1115.65,
-          "causal_net_profit": 9889.92,
-          "churn_ml_net_profit": -2484.35,
-          "random_net_profit": 1437.67,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 14892.72,
+          "churn_gross_uplift": 1197.89,
+          "causal_net_profit": 11292.72,
+          "churn_ml_net_profit": -2402.11,
+          "random_net_profit": 1371.64,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 10,
           "targeted_count": 1200,
-          "causal_gross_uplift": 31161.29,
-          "churn_gross_uplift": 4745.34,
-          "causal_net_profit": 23961.29,
-          "churn_ml_net_profit": -2454.66,
-          "random_net_profit": 2875.35,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 27428.98,
+          "churn_gross_uplift": 5399.04,
+          "causal_net_profit": 20228.98,
+          "churn_ml_net_profit": -1800.96,
+          "random_net_profit": 2743.28,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 15,
           "targeted_count": 1800,
-          "causal_gross_uplift": 43310.64,
-          "churn_gross_uplift": 6905.32,
-          "causal_net_profit": 32510.64,
-          "churn_ml_net_profit": -3894.68,
-          "random_net_profit": 4313.02,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 38907.17,
+          "churn_gross_uplift": 7447.58,
+          "causal_net_profit": 28107.17,
+          "churn_ml_net_profit": -3352.42,
+          "random_net_profit": 4114.93,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 20,
           "targeted_count": 2400,
-          "causal_gross_uplift": 54616.97,
-          "churn_gross_uplift": 14378.02,
-          "causal_net_profit": 40216.97,
-          "churn_ml_net_profit": -21.98,
-          "random_net_profit": 5750.69,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 47172.63,
+          "churn_gross_uplift": 14944.69,
+          "causal_net_profit": 32772.63,
+          "churn_ml_net_profit": 544.69,
+          "random_net_profit": 5486.57,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 25,
           "targeted_count": 3000,
-          "causal_gross_uplift": 65763.58,
-          "churn_gross_uplift": 24986.31,
-          "causal_net_profit": 47763.58,
-          "churn_ml_net_profit": 6986.31,
-          "random_net_profit": 7188.37,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 59299.29,
+          "churn_gross_uplift": 24793.29,
+          "causal_net_profit": 41299.29,
+          "churn_ml_net_profit": 6793.29,
+          "random_net_profit": 6858.21,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 30,
           "targeted_count": 3600,
-          "causal_gross_uplift": 76123.88,
-          "churn_gross_uplift": 33758.3,
-          "causal_net_profit": 54523.88,
-          "churn_ml_net_profit": 12158.3,
-          "random_net_profit": 8626.04,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 69040.28,
+          "churn_gross_uplift": 32975.95,
+          "causal_net_profit": 47440.28,
+          "churn_ml_net_profit": 11375.95,
+          "random_net_profit": 8229.85,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 35,
           "targeted_count": 4200,
-          "causal_gross_uplift": 85936.13,
-          "churn_gross_uplift": 40700.85,
-          "causal_net_profit": 60736.13,
-          "churn_ml_net_profit": 15500.85,
-          "random_net_profit": 10063.71,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 80082.15,
+          "churn_gross_uplift": 39921.78,
+          "causal_net_profit": 54882.15,
+          "churn_ml_net_profit": 14721.78,
+          "random_net_profit": 9601.5,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 40,
           "targeted_count": 4800,
-          "causal_gross_uplift": 93383.65,
-          "churn_gross_uplift": 46806.18,
-          "causal_net_profit": 64583.65,
-          "churn_ml_net_profit": 18006.18,
-          "random_net_profit": 11501.39,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 90618.4,
+          "churn_gross_uplift": 45774.87,
+          "causal_net_profit": 61818.4,
+          "churn_ml_net_profit": 16974.87,
+          "random_net_profit": 10973.14,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 45,
           "targeted_count": 5400,
-          "causal_gross_uplift": 100952.02,
-          "churn_gross_uplift": 55894.15,
-          "causal_net_profit": 68552.02,
-          "churn_ml_net_profit": 23494.15,
-          "random_net_profit": 12939.06,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 100485.71,
+          "churn_gross_uplift": 54713.24,
+          "causal_net_profit": 68085.71,
+          "churn_ml_net_profit": 22313.24,
+          "random_net_profit": 12344.78,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 50,
           "targeted_count": 6000,
-          "causal_gross_uplift": 109315.17,
-          "churn_gross_uplift": 63239.88,
-          "causal_net_profit": 73315.17,
-          "churn_ml_net_profit": 27239.88,
-          "random_net_profit": 14376.73,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 106733.64,
+          "churn_gross_uplift": 61914.48,
+          "causal_net_profit": 70733.64,
+          "churn_ml_net_profit": 25914.48,
+          "random_net_profit": 13716.42,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 55,
           "targeted_count": 6600,
-          "causal_gross_uplift": 114799.25,
-          "churn_gross_uplift": 71368.42,
-          "causal_net_profit": 75199.25,
-          "churn_ml_net_profit": 31768.42,
-          "random_net_profit": 15814.4,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 117215.69,
+          "churn_gross_uplift": 70134.79,
+          "causal_net_profit": 77615.69,
+          "churn_ml_net_profit": 30534.79,
+          "random_net_profit": 15088.06,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 60,
           "targeted_count": 7200,
-          "causal_gross_uplift": 120090.1,
-          "churn_gross_uplift": 80252.86,
-          "causal_net_profit": 76890.1,
-          "churn_ml_net_profit": 37052.86,
-          "random_net_profit": 17252.08,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 123083.1,
+          "churn_gross_uplift": 79214.82,
+          "causal_net_profit": 79883.1,
+          "churn_ml_net_profit": 36014.82,
+          "random_net_profit": 16459.71,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 65,
           "targeted_count": 7800,
-          "causal_gross_uplift": 122071.55,
-          "churn_gross_uplift": 89657.39,
-          "causal_net_profit": 75271.55,
-          "churn_ml_net_profit": 42857.39,
-          "random_net_profit": 18689.75,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 123247.98,
+          "churn_gross_uplift": 88451.02,
+          "causal_net_profit": 76447.98,
+          "churn_ml_net_profit": 41651.02,
+          "random_net_profit": 17831.35,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 70,
           "targeted_count": 8400,
-          "causal_gross_uplift": 121784.06,
-          "churn_gross_uplift": 97879.94,
-          "causal_net_profit": 71384.06,
-          "churn_ml_net_profit": 47479.94,
-          "random_net_profit": 20127.42,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 122792.63,
+          "churn_gross_uplift": 96664.43,
+          "causal_net_profit": 72392.63,
+          "churn_ml_net_profit": 46264.43,
+          "random_net_profit": 19202.99,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 75,
           "targeted_count": 9000,
-          "causal_gross_uplift": 122439.2,
-          "churn_gross_uplift": 101988.3,
-          "causal_net_profit": 68439.2,
-          "churn_ml_net_profit": 47988.3,
-          "random_net_profit": 21565.1,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 122750.46,
+          "churn_gross_uplift": 100534.85,
+          "causal_net_profit": 68750.46,
+          "churn_ml_net_profit": 46534.85,
+          "random_net_profit": 20574.63,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 80,
           "targeted_count": 9600,
-          "causal_gross_uplift": 121775.77,
-          "churn_gross_uplift": 102954.97,
-          "causal_net_profit": 64175.77,
-          "churn_ml_net_profit": 45354.97,
-          "random_net_profit": 23002.77,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 122911.85,
+          "churn_gross_uplift": 101557.09,
+          "causal_net_profit": 65311.85,
+          "churn_ml_net_profit": 43957.09,
+          "random_net_profit": 21946.28,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 85,
           "targeted_count": 10200,
-          "causal_gross_uplift": 120018.21,
-          "churn_gross_uplift": 103793.25,
-          "causal_net_profit": 58818.21,
-          "churn_ml_net_profit": 42593.25,
-          "random_net_profit": 24440.44,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 122325.15,
+          "churn_gross_uplift": 102405.58,
+          "causal_net_profit": 61125.15,
+          "churn_ml_net_profit": 41205.58,
+          "random_net_profit": 23317.92,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 90,
           "targeted_count": 10800,
-          "causal_gross_uplift": 122269.15,
-          "churn_gross_uplift": 102234.46,
-          "causal_net_profit": 57469.15,
-          "churn_ml_net_profit": 37434.46,
-          "random_net_profit": 25878.12,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 124160.16,
+          "churn_gross_uplift": 100829.4,
+          "causal_net_profit": 59360.16,
+          "churn_ml_net_profit": 36029.4,
+          "random_net_profit": 24689.56,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 95,
           "targeted_count": 11400,
-          "causal_gross_uplift": 113493.25,
-          "churn_gross_uplift": 101638.72,
-          "causal_net_profit": 45093.25,
-          "churn_ml_net_profit": 33238.72,
-          "random_net_profit": 27315.79,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 112067.02,
+          "churn_gross_uplift": 100228.08,
+          "causal_net_profit": 43667.02,
+          "churn_ml_net_profit": 31828.08,
+          "random_net_profit": 26061.2,
+          "treat_all_net_profit": 27432.84
         },
         {
           "budget_pct": 100,
           "targeted_count": 12000,
-          "causal_gross_uplift": 100753.46,
-          "churn_gross_uplift": 100753.46,
-          "causal_net_profit": 28753.46,
-          "churn_ml_net_profit": 28753.46,
-          "random_net_profit": 28753.46,
-          "treat_all_net_profit": 28753.46
+          "causal_gross_uplift": 99432.84,
+          "churn_gross_uplift": 99432.84,
+          "causal_net_profit": 27432.84,
+          "churn_ml_net_profit": 27432.84,
+          "random_net_profit": 27432.84,
+          "treat_all_net_profit": 27432.84
         }
       ],
       "deciles": [
         {
           "decile": 1,
           "label": "D1",
-          "predicted_uplift": 26.59955,
-          "observed_uplift": 23.82053,
+          "predicted_uplift": 20.4057,
+          "observed_uplift": 23.61045,
           "count": 1200
         },
         {
           "decile": 2,
           "label": "D2",
-          "predicted_uplift": 18.92681,
-          "observed_uplift": 20.03803,
+          "predicted_uplift": 17.63918,
+          "observed_uplift": 16.79507,
           "count": 1200
         },
         {
           "decile": 3,
           "label": "D3",
-          "predicted_uplift": 16.79925,
-          "observed_uplift": 18.79222,
+          "predicted_uplift": 16.73064,
+          "observed_uplift": 17.97501,
           "count": 1200
         },
         {
           "decile": 4,
           "label": "D4",
-          "predicted_uplift": 14.77271,
-          "observed_uplift": 15.33541,
+          "predicted_uplift": 15.61369,
+          "observed_uplift": 19.04096,
           "count": 1200
         },
         {
           "decile": 5,
           "label": "D5",
-          "predicted_uplift": 11.97011,
-          "observed_uplift": 13.19176,
+          "predicted_uplift": 13.71191,
+          "observed_uplift": 12.9614,
           "count": 1200
         },
         {
           "decile": 6,
           "label": "D6",
-          "predicted_uplift": 8.10111,
-          "observed_uplift": 7.59998,
+          "predicted_uplift": 9.92915,
+          "observed_uplift": 13.11391,
           "count": 1200
         },
         {
           "decile": 7,
           "label": "D7",
-          "predicted_uplift": 3.42345,
-          "observed_uplift": 3.69812,
+          "predicted_uplift": 3.72692,
+          "observed_uplift": 1.06929,
           "count": 1200
         },
         {
           "decile": 8,
           "label": "D8",
-          "predicted_uplift": 0.96804,
-          "observed_uplift": -0.88368,
+          "predicted_uplift": 0.54414,
+          "observed_uplift": -0.49723,
           "count": 1200
         },
         {
           "decile": 9,
           "label": "D9",
-          "predicted_uplift": -2.29921,
-          "observed_uplift": 0.21338,
+          "predicted_uplift": -0.83642,
+          "observed_uplift": 0.6177,
           "count": 1200
         },
         {
           "decile": 10,
           "label": "D10",
-          "predicted_uplift": -18.5322,
-          "observed_uplift": -17.54122,
+          "predicted_uplift": -16.09945,
+          "observed_uplift": -20.88609,
           "count": 1200
         }
       ],
@@ -1535,22 +1535,21 @@
         }
       },
       "policy_rules": {
-        "sql_where_clause": "(engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend <= 173.48) OR\n  (engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend > 173.48) OR\n  (engagement_score > 0.24 AND history_spend <= 78.19 AND history_spend > 74.39) OR\n  (engagement_score > 0.24 AND history_spend > 78.19 AND recency_days <= 84.08)",
+        "sql_where_clause": "(engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend <= 112.75) OR\n  (engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend > 112.75) OR\n  (engagement_score > 0.24 AND history_spend > 76.06 AND recency_days <= 84.56)",
         "rule_lines": [
-          "TREAT IF engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend <= 173.48  [avg net lift: +$1.15/user, n=494]",
-          "TREAT IF engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend > 173.48  [avg net lift: +$10.43/user, n=218]",
-          "TREAT IF engagement_score > 0.24 AND history_spend <= 78.19 AND history_spend > 74.39  [avg net lift: +$0.06/user, n=215]",
-          "TREAT IF engagement_score > 0.24 AND history_spend > 78.19 AND recency_days <= 84.08  [avg net lift: +$9.90/user, n=6622]"
+          "TREAT IF engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend <= 112.75  [avg net lift: +$0.68/user, n=314]",
+          "TREAT IF engagement_score <= 0.24 AND tenure_months <= 23.50 AND history_spend > 112.75  [avg net lift: +$6.80/user, n=398]",
+          "TREAT IF engagement_score > 0.24 AND history_spend > 76.06 AND recency_days <= 84.56  [avg net lift: +$9.72/user, n=6744]"
         ],
-        "predicted_policy_value": 68417.65,
-        "sleeping_dogs_blocked": 4880
+        "predicted_policy_value": 68487.93,
+        "sleeping_dogs_blocked": 4654
       },
       "extra_meta": {}
     },
     "criteo": {
       "dataset_id": "criteo",
-      "title": "Criteo Ad Bidding Trial (13.98M Total)",
-      "subtitle": "DuckDB out-of-core query across 13.98M randomized digital ad trials (180k ML sample)",
+      "title": "Ad Bidding Scale Trial (13.98M Real)",
+      "subtitle": "Criteo AI Lab randomized display ads \u00b7 13.98M trials summarized via DuckDB (180k stratified ML sample)",
       "n_rows": 180000,
       "total_corpus_rows": 13979592,
       "default_offer_cost": 0.14,
@@ -1559,7 +1558,7 @@
         "max_cost": 0.4,
         "step_cost": 0.02
       },
-      "best_model_name": "DML (R-Learner)",
+      "best_model_name": "DR-Learner",
       "experiment": {
         "n_total": 180000,
         "outcome_col": "_scaled_y",
@@ -1874,14 +1873,25 @@
       },
       "models": [
         {
+          "model_name": "DR-Learner",
+          "qini": 0.042545,
+          "qini_ci_low": 0.032532,
+          "qini_ci_high": 0.052938,
+          "auuc": 0.098508,
+          "aucc": 0.028508,
+          "erupt_net_value": 11383.34,
+          "decile_calibration_mae": 0.0382,
+          "pehe": null
+        },
+        {
           "model_name": "DML (R-Learner)",
-          "qini": 0.043636,
-          "qini_ci_low": 0.034495,
-          "qini_ci_high": 0.053461,
-          "auuc": 0.099517,
-          "aucc": 0.029517,
-          "erupt_net_value": 10912.98,
-          "decile_calibration_mae": 0.0334,
+          "qini": 0.041886,
+          "qini_ci_low": 0.034461,
+          "qini_ci_high": 0.051385,
+          "auuc": 0.097755,
+          "aucc": 0.027755,
+          "erupt_net_value": 11500.5,
+          "decile_calibration_mae": 0.0271,
           "pehe": null
         },
         {
@@ -1896,6 +1906,17 @@
           "pehe": null
         },
         {
+          "model_name": "Causal Forest",
+          "qini": 0.036583,
+          "qini_ci_low": 0.024208,
+          "qini_ci_high": 0.045029,
+          "auuc": 0.092433,
+          "aucc": 0.022433,
+          "erupt_net_value": 8896.31,
+          "decile_calibration_mae": 0.0379,
+          "pehe": null
+        },
+        {
           "model_name": "S-Learner",
           "qini": 0.035357,
           "qini_ci_low": 0.022206,
@@ -1904,28 +1925,6 @@
           "aucc": 0.021273,
           "erupt_net_value": 9507.75,
           "decile_calibration_mae": 0.0342,
-          "pehe": null
-        },
-        {
-          "model_name": "DR-Learner",
-          "qini": 0.034876,
-          "qini_ci_low": 0.02253,
-          "qini_ci_high": 0.045559,
-          "auuc": 0.090799,
-          "aucc": 0.020799,
-          "erupt_net_value": 10195.06,
-          "decile_calibration_mae": 0.0501,
-          "pehe": null
-        },
-        {
-          "model_name": "Causal Forest",
-          "qini": 0.034119,
-          "qini_ci_low": 0.021384,
-          "qini_ci_high": 0.045182,
-          "auuc": 0.090018,
-          "aucc": 0.020018,
-          "erupt_net_value": 8810.83,
-          "decile_calibration_mae": 0.0592,
           "pehe": null
         },
         {
@@ -1955,282 +1954,282 @@
         {
           "budget_pct": 5,
           "targeted_count": 9000,
-          "causal_gross_uplift": 9598.05,
-          "churn_gross_uplift": 6407.21,
-          "causal_net_profit": 8338.05,
-          "churn_ml_net_profit": 5147.21,
-          "random_net_profit": -434.72,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 9113.51,
+          "churn_gross_uplift": 6006.7,
+          "causal_net_profit": 7853.51,
+          "churn_ml_net_profit": 4746.7,
+          "random_net_profit": -460.32,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 10,
           "targeted_count": 18000,
-          "causal_gross_uplift": 12097.89,
-          "churn_gross_uplift": 10474.04,
-          "causal_net_profit": 9577.89,
-          "churn_ml_net_profit": 7954.04,
-          "random_net_profit": -869.44,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 13015.21,
+          "churn_gross_uplift": 9866.42,
+          "causal_net_profit": 10495.21,
+          "churn_ml_net_profit": 7346.42,
+          "random_net_profit": -920.64,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 15,
           "targeted_count": 27000,
-          "causal_gross_uplift": 12971.21,
-          "churn_gross_uplift": 13754.75,
-          "causal_net_profit": 9191.21,
-          "churn_ml_net_profit": 9974.75,
-          "random_net_profit": -1304.16,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 14850.52,
+          "churn_gross_uplift": 13219.84,
+          "causal_net_profit": 11070.52,
+          "churn_ml_net_profit": 9439.84,
+          "random_net_profit": -1380.96,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 20,
           "targeted_count": 36000,
-          "causal_gross_uplift": 13184.1,
-          "churn_gross_uplift": 15709.58,
-          "causal_net_profit": 8144.1,
-          "churn_ml_net_profit": 10669.58,
-          "random_net_profit": -1738.88,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15539.08,
+          "churn_gross_uplift": 15186.18,
+          "causal_net_profit": 10499.08,
+          "churn_ml_net_profit": 10146.18,
+          "random_net_profit": -1841.28,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 25,
           "targeted_count": 45000,
-          "causal_gross_uplift": 13086.18,
-          "churn_gross_uplift": 16032.25,
-          "causal_net_profit": 6786.18,
-          "churn_ml_net_profit": 9732.25,
-          "random_net_profit": -2173.6,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15097.14,
+          "churn_gross_uplift": 15526.42,
+          "causal_net_profit": 8797.14,
+          "churn_ml_net_profit": 9226.42,
+          "random_net_profit": -2301.6,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 30,
           "targeted_count": 54000,
-          "causal_gross_uplift": 13729.11,
-          "churn_gross_uplift": 16130.32,
-          "causal_net_profit": 6169.11,
-          "churn_ml_net_profit": 8570.32,
-          "random_net_profit": -2608.31,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15198.89,
+          "churn_gross_uplift": 15632.63,
+          "causal_net_profit": 7638.89,
+          "churn_ml_net_profit": 8072.63,
+          "random_net_profit": -2761.92,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 35,
           "targeted_count": 63000,
-          "causal_gross_uplift": 13431.88,
-          "churn_gross_uplift": 16114.54,
-          "causal_net_profit": 4611.88,
-          "churn_ml_net_profit": 7294.54,
-          "random_net_profit": -3043.03,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 14778.5,
+          "churn_gross_uplift": 15615.83,
+          "causal_net_profit": 5958.5,
+          "churn_ml_net_profit": 6795.83,
+          "random_net_profit": -3222.24,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 40,
           "targeted_count": 72000,
-          "causal_gross_uplift": 14173.1,
-          "churn_gross_uplift": 16661.59,
-          "causal_net_profit": 4093.1,
-          "churn_ml_net_profit": 6581.59,
-          "random_net_profit": -3477.75,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 14916.4,
+          "churn_gross_uplift": 16160.22,
+          "causal_net_profit": 4836.4,
+          "churn_ml_net_profit": 6080.22,
+          "random_net_profit": -3682.56,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 45,
           "targeted_count": 81000,
-          "causal_gross_uplift": 14718.63,
-          "churn_gross_uplift": 16433.45,
-          "causal_net_profit": 3378.63,
-          "churn_ml_net_profit": 5093.45,
-          "random_net_profit": -3912.47,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 14981.16,
+          "churn_gross_uplift": 15942.7,
+          "causal_net_profit": 3641.16,
+          "churn_ml_net_profit": 4602.7,
+          "random_net_profit": -4142.88,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 50,
           "targeted_count": 90000,
-          "causal_gross_uplift": 14940.85,
-          "churn_gross_uplift": 15932.37,
-          "causal_net_profit": 2340.85,
-          "churn_ml_net_profit": 3332.37,
-          "random_net_profit": -4347.19,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 14975.16,
+          "churn_gross_uplift": 15422.22,
+          "causal_net_profit": 2375.16,
+          "churn_ml_net_profit": 2822.22,
+          "random_net_profit": -4603.2,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 55,
           "targeted_count": 99000,
-          "causal_gross_uplift": 14959.06,
-          "churn_gross_uplift": 16210.3,
-          "causal_net_profit": 1099.06,
-          "churn_ml_net_profit": 2350.3,
-          "random_net_profit": -4781.91,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15103.87,
+          "churn_gross_uplift": 15696.16,
+          "causal_net_profit": 1243.87,
+          "churn_ml_net_profit": 1836.16,
+          "random_net_profit": -5063.52,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 60,
           "targeted_count": 108000,
-          "causal_gross_uplift": 15069.31,
-          "churn_gross_uplift": 16311.9,
-          "causal_net_profit": -50.69,
-          "churn_ml_net_profit": 1191.9,
-          "random_net_profit": -5216.63,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15160.87,
+          "churn_gross_uplift": 15792.99,
+          "causal_net_profit": 40.87,
+          "churn_ml_net_profit": 672.99,
+          "random_net_profit": -5523.84,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 65,
           "targeted_count": 117000,
-          "causal_gross_uplift": 14825.16,
-          "churn_gross_uplift": 16388.67,
-          "causal_net_profit": -1554.84,
-          "churn_ml_net_profit": 8.67,
-          "random_net_profit": -5651.35,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15274.52,
+          "churn_gross_uplift": 15869.82,
+          "causal_net_profit": -1105.48,
+          "churn_ml_net_profit": -510.18,
+          "random_net_profit": -5984.17,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 70,
           "targeted_count": 126000,
-          "causal_gross_uplift": 14800.15,
-          "churn_gross_uplift": 16473.62,
-          "causal_net_profit": -2839.85,
-          "churn_ml_net_profit": -1166.38,
-          "random_net_profit": -6086.07,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15412.06,
+          "churn_gross_uplift": 15955.14,
+          "causal_net_profit": -2227.94,
+          "churn_ml_net_profit": -1684.86,
+          "random_net_profit": -6444.49,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 75,
           "targeted_count": 135000,
-          "causal_gross_uplift": 14987.7,
-          "churn_gross_uplift": 16307.46,
-          "causal_net_profit": -3912.3,
-          "churn_ml_net_profit": -2592.54,
-          "random_net_profit": -6520.79,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15182.92,
+          "churn_gross_uplift": 15789.13,
+          "causal_net_profit": -3717.08,
+          "churn_ml_net_profit": -3110.87,
+          "random_net_profit": -6904.81,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 80,
           "targeted_count": 144000,
-          "causal_gross_uplift": 14997.45,
-          "churn_gross_uplift": 16387.89,
-          "causal_net_profit": -5162.55,
-          "churn_ml_net_profit": -3772.11,
-          "random_net_profit": -6955.51,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15335.31,
+          "churn_gross_uplift": 15870.69,
+          "causal_net_profit": -4824.69,
+          "churn_ml_net_profit": -4289.31,
+          "random_net_profit": -7365.13,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 85,
           "targeted_count": 153000,
-          "causal_gross_uplift": 15095.78,
-          "churn_gross_uplift": 16404.22,
-          "causal_net_profit": -6324.22,
-          "churn_ml_net_profit": -5015.78,
-          "random_net_profit": -7390.22,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15852.07,
+          "churn_gross_uplift": 15888.23,
+          "causal_net_profit": -5567.93,
+          "churn_ml_net_profit": -5531.77,
+          "random_net_profit": -7825.45,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 90,
           "targeted_count": 162000,
-          "causal_gross_uplift": 15043.52,
-          "churn_gross_uplift": 16416.08,
-          "causal_net_profit": -7636.48,
-          "churn_ml_net_profit": -6263.92,
-          "random_net_profit": -7824.94,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 16247.32,
+          "churn_gross_uplift": 15901.27,
+          "causal_net_profit": -6432.68,
+          "churn_ml_net_profit": -6778.73,
+          "random_net_profit": -8285.77,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 95,
           "targeted_count": 171000,
-          "causal_gross_uplift": 14934.93,
-          "churn_gross_uplift": 16462.53,
-          "causal_net_profit": -9005.07,
-          "churn_ml_net_profit": -7477.47,
-          "random_net_profit": -8259.66,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 16220.73,
+          "churn_gross_uplift": 15949.82,
+          "causal_net_profit": -7719.27,
+          "churn_ml_net_profit": -7990.18,
+          "random_net_profit": -8746.09,
+          "treat_all_net_profit": -9206.41
         },
         {
           "budget_pct": 100,
           "targeted_count": 180000,
-          "causal_gross_uplift": 16505.62,
-          "churn_gross_uplift": 16505.62,
-          "causal_net_profit": -8694.38,
-          "churn_ml_net_profit": -8694.38,
-          "random_net_profit": -8694.38,
-          "treat_all_net_profit": -8694.38
+          "causal_gross_uplift": 15993.59,
+          "churn_gross_uplift": 15993.59,
+          "causal_net_profit": -9206.41,
+          "churn_ml_net_profit": -9206.41,
+          "random_net_profit": -9206.41,
+          "treat_all_net_profit": -9206.41
         }
       ],
       "deciles": [
         {
           "decile": 1,
           "label": "D1",
-          "predicted_uplift": 0.784,
-          "observed_uplift": 0.73283,
+          "predicted_uplift": 0.84416,
+          "observed_uplift": 0.75808,
           "count": 18000
         },
         {
           "decile": 2,
           "label": "D2",
-          "predicted_uplift": 0.11269,
-          "observed_uplift": 0.03054,
+          "predicted_uplift": 0.10277,
+          "observed_uplift": 0.12284,
           "count": 18000
         },
         {
           "decile": 3,
           "label": "D3",
-          "predicted_uplift": 0.04152,
-          "observed_uplift": 0.04062,
+          "predicted_uplift": 0.04048,
+          "observed_uplift": -0.02313,
           "count": 18000
         },
         {
           "decile": 4,
           "label": "D4",
-          "predicted_uplift": 0.0178,
-          "observed_uplift": 0.03894,
+          "predicted_uplift": 0.01764,
+          "observed_uplift": -0.01166,
           "count": 18000
         },
         {
           "decile": 5,
           "label": "D5",
-          "predicted_uplift": 0.01226,
-          "observed_uplift": 0.04664,
+          "predicted_uplift": 0.01146,
+          "observed_uplift": 0.00498,
           "count": 18000
         },
         {
           "decile": 6,
           "label": "D6",
-          "predicted_uplift": 0.01129,
-          "observed_uplift": 0.00769,
+          "predicted_uplift": 0.00991,
+          "observed_uplift": 0.00705,
           "count": 18000
         },
         {
           "decile": 7,
           "label": "D7",
-          "predicted_uplift": 0.00958,
-          "observed_uplift": -0.01409,
+          "predicted_uplift": 0.00822,
+          "observed_uplift": 0.01384,
           "count": 18000
         },
         {
           "decile": 8,
           "label": "D8",
-          "predicted_uplift": 0.0084,
-          "observed_uplift": 0.01255,
+          "predicted_uplift": 0.0048,
+          "observed_uplift": -0.00744,
           "count": 18000
         },
         {
           "decile": 9,
           "label": "D9",
-          "predicted_uplift": 0.00646,
-          "observed_uplift": 0.00289,
+          "predicted_uplift": 0.00361,
+          "observed_uplift": 0.05357,
           "count": 18000
         },
         {
           "decile": 10,
           "label": "D10",
-          "predicted_uplift": -0.15706,
-          "observed_uplift": -0.04783,
+          "predicted_uplift": -0.1629,
+          "observed_uplift": -0.05711,
           "count": 18000
         }
       ],
       "quadrants": {
-        "persuadables_pct": 35.5,
-        "sure_things_pct": 19.3,
-        "lost_causes_pct": 40.7,
+        "persuadables_pct": 36.4,
+        "sure_things_pct": 19.2,
+        "lost_causes_pct": 39.8,
         "sleeping_dogs_pct": 4.6,
-        "sleeping_dogs_count": 8205
+        "sleeping_dogs_count": 8251
       },
       "refutation": {
         "tests": [
@@ -2267,15 +2266,15 @@
         }
       },
       "policy_rules": {
-        "sql_where_clause": "(f3 <= 3.15 AND f8 <= 3.89 AND f6 <= -14.32) OR\n  (f3 <= 3.15 AND f8 <= 3.89 AND f6 > -14.32) OR\n  (f3 <= 3.15 AND f8 > 3.89 AND f2 > 8.21) OR\n  (f3 > 3.15 AND f3 <= 4.29 AND f8 <= 3.89)",
+        "sql_where_clause": "(f3 <= 3.15 AND f8 <= 3.90 AND f6 <= -14.36) OR\n  (f3 <= 3.15 AND f8 <= 3.90 AND f6 > -14.36) OR\n  (f3 <= 3.15 AND f8 > 3.90 AND f2 > 8.21) OR\n  (f3 > 3.15 AND f3 <= 4.29 AND f8 <= 3.89)",
         "rule_lines": [
-          "TREAT IF f3 <= 3.15 AND f8 <= 3.89 AND f6 <= -14.32  [avg net lift: +$1.24/user, n=3003]",
-          "TREAT IF f3 <= 3.15 AND f8 <= 3.89 AND f6 > -14.32  [avg net lift: +$0.58/user, n=6936]",
-          "TREAT IF f3 <= 3.15 AND f8 > 3.89 AND f2 > 8.21  [avg net lift: +$0.18/user, n=4094]",
-          "TREAT IF f3 > 3.15 AND f3 <= 4.29 AND f8 <= 3.89  [avg net lift: +$0.21/user, n=3119]"
+          "TREAT IF f3 <= 3.15 AND f8 <= 3.90 AND f6 <= -14.36  [avg net lift: +$1.20/user, n=3012]",
+          "TREAT IF f3 <= 3.15 AND f8 <= 3.90 AND f6 > -14.36  [avg net lift: +$0.62/user, n=7135]",
+          "TREAT IF f3 <= 3.15 AND f8 > 3.90 AND f2 > 8.21  [avg net lift: +$0.20/user, n=3886]",
+          "TREAT IF f3 > 3.15 AND f3 <= 4.29 AND f8 <= 3.89  [avg net lift: +$0.28/user, n=3014]"
         ],
-        "predicted_policy_value": 9138.66,
-        "sleeping_dogs_blocked": 157161
+        "predicted_policy_value": 9659.33,
+        "sleeping_dogs_blocked": 158223
       },
       "extra_meta": {
         "duckdb_full_corpus": {
