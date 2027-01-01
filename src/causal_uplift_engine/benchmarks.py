@@ -99,23 +99,35 @@ def _build_corrupted_srm_demo(
     }
 
 
-def _build_aa_peeking_trajectory(seed: int = 2027) -> dict[str, Any]:
-    """Simulate a null A/A trajectory where naive daily t-test falsely alarms on early peeking."""
-    for offset in range(60):
+def _build_aa_peeking_trajectory(
+    *, y_control: np.ndarray | None = None, seed: int = 2027
+) -> dict[str, Any]:
+    """Simulate a null A/A stream on real control outcomes showing naive peeking false alarms."""
+    yc = np.asarray(y_control, dtype=float) if y_control is not None else np.array([], dtype=float)
+    use_real_control = len(yc) >= 320
+    checkpoints = (
+        np.linspace(max(120, len(yc) // 16), len(yc), 16, dtype=int).tolist()
+        if use_real_control
+        else [int(150 * k) for k in range(1, 17)]
+    )
+    fallback_traj = None
+    for offset in range(120):
         rng = np.random.default_rng(seed + offset)
-        t = rng.binomial(1, 0.5, size=2400)
-        y = rng.normal(0.0, 1.0, size=2400)
-        checkpoints = [int(150 * k) for k in range(1, 17)]
+        if use_real_control:
+            y = rng.permutation(yc)
+            t = rng.binomial(1, 0.5, size=len(y))
+        else:
+            t = rng.binomial(1, 0.5, size=2400)
+            y = rng.normal(0.0, 1.0, size=2400)
         traj = run_sequential_trajectory(y=y, treatment=t, checkpoints=checkpoints, alpha=0.05)
+        if fallback_traj is None:
+            fallback_traj = traj
         if any(p.naive_significant for p in traj.points) and not any(
             p.msprt_significant for p in traj.points
         ):
             return traj.model_dump()
-    return run_sequential_trajectory(
-        y=np.random.default_rng(seed).normal(0.0, 1.0, size=2400),
-        treatment=np.random.default_rng(seed).binomial(1, 0.5, size=2400),
-        checkpoints=[int(150 * k) for k in range(1, 17)],
-    ).model_dump()
+    assert fallback_traj is not None
+    return fallback_traj.model_dump()
 
 
 def _compute_rank_agreement(oof_scores: dict[str, np.ndarray]) -> list[dict[str, Any]]:
@@ -218,7 +230,10 @@ def evaluate_dataset_snapshot(
         if (slice_col and slice_col in df.columns)
         else None
     )
-    aa_peeking = _build_aa_peeking_trajectory(seed=seed + 100)
+    y_ctrl = y_arr[t_arr == 0]
+    aa_peeking = _build_aa_peeking_trajectory(
+        y_control=y_ctrl, seed=seed + 100 + len(y_ctrl)
+    )
 
     known_prop = (
         float(expected_ratios[1]) / float(sum(expected_ratios.values()))

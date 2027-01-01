@@ -61,6 +61,42 @@ def test_fastapi_endpoints_and_csv_upload() -> None:
     assert up.json()["srm"]["passed"] is True
 
 
+def test_aa_peeking_trajectory_varies_by_dataset() -> None:
+    df_a = generate_causal_dataset(n=1000, seed=11)
+    df_b = generate_causal_dataset(n=1400, seed=22)
+    feats = ["recency_days", "history_spend", "engagement_score", "tenure_months"]
+
+    snap_a = evaluate_dataset_snapshot(
+        dataset_id="ds_a",
+        title="Dataset A",
+        subtitle="A",
+        df=df_a,
+        feature_cols=feats,
+        outcome_col="revenue",
+        default_offer_cost=4.0,
+        n_splits=2,
+        n_bootstrap=10,
+        seed=42,
+    )
+    snap_b = evaluate_dataset_snapshot(
+        dataset_id="ds_b",
+        title="Dataset B",
+        subtitle="B",
+        df=df_b,
+        feature_cols=feats,
+        outcome_col="revenue",
+        default_offer_cost=4.0,
+        n_splits=2,
+        n_bootstrap=10,
+        seed=42,
+    )
+
+    pts_a = snap_a["aa_peeking_trajectory"]["points"]
+    pts_b = snap_b["aa_peeking_trajectory"]["points"]
+    assert [p["step_n"] for p in pts_a] != [p["step_n"] for p in pts_b]
+    assert [p["naive_p_value"] for p in pts_a] != [p["naive_p_value"] for p in pts_b]
+
+
 def test_cli_analyze_command(tmp_path: Path) -> None:
     df = generate_causal_dataset(n=1000, seed=9)
     csv_file = tmp_path / "sample.csv"

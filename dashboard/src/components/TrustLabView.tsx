@@ -12,6 +12,7 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
   const [simulateBug, setSimulateBug] = useState(false)
   const [baselineStd, setBaselineStd] = useState(0.5)
   const [mde, setMde] = useState(0.03)
+  const [hoveredPeekIdx, setHoveredPeekIdx] = useState<number | null>(null)
   const [isLocalHost, setIsLocalHost] = useState(false)
 
   const [uploading, setUploading] = useState(false)
@@ -87,13 +88,22 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
         : 'FAIL'
 
   const trajPoints = dataset.aa_peeking_trajectory.points
+  const fakeWinnersBlocked = trajPoints.filter((pt) => pt.naive_significant).length
+  const msprtLeaks = trajPoints.filter((pt) => pt.msprt_significant).length
+  const firstStepN = trajPoints[0]?.step_n ?? 0
+  const midStepN = trajPoints[Math.floor(trajPoints.length / 2)]?.step_n ?? 0
+  const lastStepN = trajPoints[trajPoints.length - 1]?.step_n ?? 0
+  const activePeekIdx =
+    hoveredPeekIdx !== null && hoveredPeekIdx < trajPoints.length ? hoveredPeekIdx : null
+  const activePeek = activePeekIdx !== null ? trajPoints[activePeekIdx] : null
+
   const maxP = 1.0
   const svgW = 560
-  const svgH = 200
+  const svgH = 216
   const padL = 46
   const padR = 16
-  const padT = 16
-  const padB = 26
+  const padT = 18
+  const padB = 34
   const innerW = svgW - padL - padR
   const innerH = svgH - padT - padB
   const toX = (idx: number) => padL + (idx / Math.max(1, trajPoints.length - 1)) * innerW
@@ -356,16 +366,17 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
       {/* Fake-Alarm Peeking Shield + Power & Customer Mix */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="rounded-xl border border-atelier-border bg-atelier-card p-6 lg:col-span-7">
-          <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <span className="editorial-eyebrow text-atelier-slate">
-                Daily Peeking Protection ({provenance?.msprt_looks ?? 16} Checks · α = 0.05)
+                Daily Peeking Protection ({trajPoints.length} Checks · α = 0.05 ·{' '}
+                {lastStepN.toLocaleString()} A/A Users)
               </span>
               <h2 className="mt-1 text-lg font-medium text-atelier-obsidian">
                 Why Checking Early Causes False Winners
               </h2>
             </div>
-            <div className="flex items-center gap-4 text-xs text-atelier-slate">
+            <div className="flex flex-wrap items-center gap-3 text-xs text-atelier-slate">
               <span className="inline-flex items-center gap-1.5 font-medium text-atelier-emerald">
                 <span className="h-0.5 w-4 bg-atelier-emerald" aria-hidden="true" />
                 Protected mSPRT
@@ -380,13 +391,46 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
             </div>
           </div>
 
+          <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="rounded-full bg-atelier-terracotta-tint px-2.5 py-0.5 font-semibold text-atelier-terracotta">
+                {fakeWinnersBlocked} Fake Winner{fakeWinnersBlocked === 1 ? '' : 's'} Blocked
+              </span>
+              <span className="rounded-full bg-atelier-emerald-tint px-2.5 py-0.5 font-semibold text-atelier-emerald">
+                {msprtLeaks} False Rollouts (mSPRT)
+              </span>
+            </div>
+            <span className="text-atelier-slate">
+              {activePeek
+                ? `n=${activePeek.step_n.toLocaleString()} · Naive p=${activePeek.naive_p_value.toFixed(3)} · mSPRT p=${activePeek.always_valid_p_value.toFixed(3)}`
+                : `Stream: ${firstStepN.toLocaleString()} → ${lastStepN.toLocaleString()} control users`}
+            </span>
+          </div>
+
           <div className="mt-3">
             <svg
               viewBox={`0 0 ${svgW} ${svgH}`}
-              className="h-auto w-full"
+              className="h-auto w-full select-none"
               role="img"
-              aria-label="Comparison of naive t-test p-value dipping below 0.05 false alarm line on A/A test while mSPRT always-valid p-value remains safely above 0.05"
+              aria-label={`Comparison of naive t-test p-value dipping below 0.05 across ${lastStepN.toLocaleString()} A/A control users on ${dataset.title} while mSPRT always-valid p-value remains safely above 0.05`}
+              onMouseLeave={() => setHoveredPeekIdx(null)}
             >
+              <line
+                x1={padL}
+                x2={svgW - padR}
+                y1={toY(1.0)}
+                y2={toY(1.0)}
+                stroke="#EFEAE2"
+                strokeWidth={1}
+              />
+              <line
+                x1={padL}
+                x2={svgW - padR}
+                y1={toY(0.5)}
+                y2={toY(0.5)}
+                stroke="#EFEAE2"
+                strokeWidth={1}
+              />
               <line
                 x1={padL}
                 x2={svgW - padR}
@@ -421,6 +465,18 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
                 0.5
               </text>
 
+              {activePeekIdx !== null && (
+                <line
+                  x1={toX(activePeekIdx)}
+                  x2={toX(activePeekIdx)}
+                  y1={padT}
+                  y2={svgH - padB}
+                  stroke="#9C7A27"
+                  strokeDasharray="2 2"
+                  strokeWidth={1}
+                />
+              )}
+
               <path
                 d={naivePath}
                 fill="none"
@@ -430,26 +486,83 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
               />
               <path d={msprtPath} fill="none" stroke="#1B6148" strokeWidth={2.5} />
 
-              {trajPoints.map(
-                (pt, idx) =>
-                  pt.naive_significant && (
+              {trajPoints.map((pt, idx) => (
+                <g key={pt.step_n}>
+                  <circle
+                    cx={toX(idx)}
+                    cy={toY(pt.always_valid_p_value)}
+                    r={activePeekIdx === idx ? 4 : 2}
+                    fill="#1B6148"
+                  />
+                  {pt.naive_significant ? (
                     <circle
-                      key={idx}
                       cx={toX(idx)}
                       cy={toY(pt.naive_p_value)}
-                      r={4}
+                      r={activePeekIdx === idx ? 5.5 : 4}
                       fill="#A83F30"
                     />
-                  )
-              )}
+                  ) : (
+                    activePeekIdx === idx && (
+                      <circle
+                        cx={toX(idx)}
+                        cy={toY(pt.naive_p_value)}
+                        r={3.5}
+                        fill="#A83F30"
+                      />
+                    )
+                  )}
+                  <rect
+                    x={toX(idx) - innerW / Math.max(2, trajPoints.length * 2)}
+                    y={padT}
+                    width={innerW / Math.max(1, trajPoints.length)}
+                    height={innerH}
+                    fill="transparent"
+                    className="cursor-pointer"
+                    onMouseEnter={() => setHoveredPeekIdx(idx)}
+                  />
+                </g>
+              ))}
+
+              <text
+                x={toX(0)}
+                y={svgH - 8}
+                textAnchor="start"
+                className="fill-atelier-slate font-body text-[10px] tabular-nums"
+              >
+                n={firstStepN.toLocaleString()}
+              </text>
+              <text
+                x={toX(Math.floor(trajPoints.length / 2))}
+                y={svgH - 8}
+                textAnchor="middle"
+                className="fill-atelier-slate font-body text-[10px] tabular-nums"
+              >
+                {midStepN.toLocaleString()} control A/A users
+              </text>
+              <text
+                x={toX(trajPoints.length - 1)}
+                y={svgH - 8}
+                textAnchor="end"
+                className="fill-atelier-obsidian font-body text-[10px] font-medium tabular-nums"
+              >
+                n={lastStepN.toLocaleString()}
+              </text>
             </svg>
           </div>
           <p className="mt-2 flex items-start gap-2 text-xs text-atelier-slate">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-atelier-gold-text" aria-hidden="true" />
             <span>
-              Red dot = a fake &ldquo;winner&rdquo; when teams check daily on zero-effect data.
-              Our anytime-valid <code className="font-mono">mSPRT</code> boundary (
-              <code>φ={provenance?.msprt_prior_phi ?? 0.05}</code>) prevents premature rollouts.
+              Testing a zero-effect A/A shuffle of this dataset&apos;s{' '}
+              <strong className="text-atelier-obsidian">
+                {lastStepN.toLocaleString()} control outcomes
+              </strong>
+              : naive daily checks fired{' '}
+              <strong className="text-atelier-terracotta">
+                {fakeWinnersBlocked} fake &ldquo;winner{fakeWinnersBlocked === 1 ? '' : 's'}&rdquo;
+              </strong>{' '}
+              below <code className="font-mono">p=0.05</code> (red dots), while{' '}
+              <code className="font-mono">mSPRT</code> (
+              <code>φ={provenance?.msprt_prior_phi ?? 0.05}</code>) blocked every false alarm.
             </span>
           </p>
         </div>
