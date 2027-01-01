@@ -11,15 +11,25 @@ interface OverviewStudioProps {
   onJumpToBenchmarks: () => void
 }
 
+function getDefaultBudgetPct(dataset: DatasetSnapshot): number {
+  if (!dataset.budget_grid.length) return 35
+  const peak = dataset.budget_grid.reduce((best, curr) => {
+    const currNet = curr.causal_gross_uplift - curr.targeted_count * dataset.default_offer_cost
+    const bestNet = best.causal_gross_uplift - best.targeted_count * dataset.default_offer_cost
+    return currNet > bestNet ? curr : best
+  })
+  return Math.min(35, peak.budget_pct)
+}
+
 export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioProps) {
-  const [budgetPct, setBudgetPct] = useState<number>(35)
+  const [budgetPct, setBudgetPct] = useState<number>(() => getDefaultBudgetPct(dataset))
   const [offerCost, setOfferCost] = useState<number>(dataset.default_offer_cost)
 
   const [prevDatasetId, setPrevDatasetId] = useState<string>(dataset.dataset_id)
   if (dataset.dataset_id !== prevDatasetId) {
     setPrevDatasetId(dataset.dataset_id)
     setOfferCost(dataset.default_offer_cost)
-    setBudgetPct(35)
+    setBudgetPct(getDefaultBudgetPct(dataset))
   }
 
   const series: ProfitSeriesPoint[] = useMemo(() => {
@@ -52,8 +62,8 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
   const dollarDeltaVsChurn = causalRounded - churnRounded
   const activeSpendTotal = Math.round((activePoint?.targetedCount ?? 0) * offerCost)
 
-  const positivePctLift =
-    churnRounded > 200 ? ((dollarDeltaVsChurn / churnRounded) * 100).toFixed(1) : null
+  const pctDeltaVsChurn =
+    churnRounded > 200 ? (dollarDeltaVsChurn / churnRounded) * 100 : null
 
   const wasteSavedPct = 100 - budgetPct
 
@@ -120,13 +130,20 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
           <div>
             <div
               className={`font-body text-2xl font-medium tabular-nums sm:text-3xl ${
-                dollarDeltaVsChurn >= 0 ? 'text-atelier-emerald' : 'text-atelier-slate'
+                dollarDeltaVsChurn >= 0 ? 'text-atelier-emerald' : 'text-atelier-terracotta'
               }`}
             >
               {formatDeltaDollars(dollarDeltaVsChurn)}
-              {positivePctLift && (
-                <span className="ml-1.5 text-sm font-normal text-atelier-emerald">
-                  (+{positivePctLift}%)
+              {pctDeltaVsChurn !== null && Math.abs(pctDeltaVsChurn) >= 0.1 && (
+                <span
+                  className={`ml-1.5 text-sm font-normal ${
+                    dollarDeltaVsChurn >= 0
+                      ? 'text-atelier-emerald'
+                      : 'text-atelier-terracotta'
+                  }`}
+                >
+                  ({pctDeltaVsChurn > 0 ? '+' : ''}
+                  {pctDeltaVsChurn.toFixed(1)}%)
                 </span>
               )}
             </div>
