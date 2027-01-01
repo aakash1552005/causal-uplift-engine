@@ -42,6 +42,15 @@ class CovariateBalanceItem(BaseModel):
     abs_smd: float
 
 
+class PropensityBin(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    bin_label: str
+    midpoint: float
+    control_pct: float
+    treated_pct: float
+
+
 class BalanceReport(BaseModel):
     model_config = ConfigDict(frozen=True)
 
@@ -51,6 +60,7 @@ class BalanceReport(BaseModel):
     ess_ratio: float
     overlap_retained_pct: float
     items: list[CovariateBalanceItem]
+    propensity_bins: list[PropensityBin] = Field(default_factory=list)
 
 
 class VarianceAdjustedEstimate(BaseModel):
@@ -141,8 +151,11 @@ class BudgetPoint(BaseModel):
     budget_pct: int
     targeted_count: int
     causal_gross_uplift: float = 0.0
+    causal_se: float = 0.0
     churn_gross_uplift: float = 0.0
     causal_net_profit: float
+    causal_ci_low: float = 0.0
+    causal_ci_high: float = 0.0
     churn_ml_net_profit: float
     random_net_profit: float
     treat_all_net_profit: float
@@ -191,7 +204,9 @@ class SensitivitySummary(BaseModel):
 class PolicyRuleSummary(BaseModel):
     model_config = ConfigDict(frozen=True)
 
+    dialect: str = "PostgreSQL / DuckDB / BigQuery (ANSI SQL)"
     sql_where_clause: str
+    production_sql: str = ""
     rule_lines: list[str]
     predicted_policy_value: float
     sleeping_dogs_blocked: int

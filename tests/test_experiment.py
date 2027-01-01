@@ -61,6 +61,7 @@ def test_balance_audit_flags_confounding_and_trims() -> None:
 
     assert rct_audit.balanced is True
     assert rct_audit.max_abs_smd < 0.1
+    assert len(rct_audit.propensity_bins) == 10
     assert obs_audit.balanced is False
     assert obs_audit.max_abs_smd > 0.15
     assert 0.0 < obs_audit.ess_ratio <= 1.0

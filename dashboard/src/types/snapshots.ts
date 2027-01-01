@@ -29,6 +29,13 @@ export interface CovariateBalanceItem {
   abs_smd: number
 }
 
+export interface PropensityBin {
+  bin_label: string
+  midpoint: number
+  control_pct: number
+  treated_pct: number
+}
+
 export interface BalanceReport {
   balanced: boolean
   max_abs_smd: number
@@ -36,6 +43,7 @@ export interface BalanceReport {
   ess_ratio: number
   overlap_retained_pct: number
   items: CovariateBalanceItem[]
+  propensity_bins?: PropensityBin[]
 }
 
 export interface VarianceAdjustedEstimate {
@@ -112,8 +120,11 @@ export interface BudgetPoint {
   budget_pct: number
   targeted_count: number
   causal_gross_uplift: number
+  causal_se?: number
   churn_gross_uplift: number
   causal_net_profit: number
+  causal_ci_low?: number
+  causal_ci_high?: number
   churn_ml_net_profit: number
   random_net_profit: number
   treat_all_net_profit: number
@@ -152,10 +163,41 @@ export interface SensitivitySummary {
 }
 
 export interface PolicyRuleSummary {
+  dialect?: string
   sql_where_clause: string
+  production_sql?: string
   rule_lines: string[]
   predicted_policy_value: number
   sleeping_dogs_blocked: number
+}
+
+export interface MultiArmGridPoint {
+  budget_pct: number
+  total_users: number
+  budget_cap_usd: number
+  spent_usd: number
+  holdout_no_email: number
+  assigned_mens_email: number
+  assigned_womens_email: number
+}
+
+export interface RankAgreementCell {
+  spearman: number
+  top35_overlap_pct: number
+}
+
+export interface RankAgreementRow {
+  model_name: string
+  peers: Record<string, RankAgreementCell>
+}
+
+export interface RuntimeProvenance {
+  evaluation_split: string
+  benchmark_seconds: number
+  throughput_rows_per_sec: number
+  msprt_alpha: number
+  msprt_looks: number
+  msprt_prior_phi: number
 }
 
 export interface DatasetSnapshot {

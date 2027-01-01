@@ -2,9 +2,9 @@
 
 import React, { useMemo, useState } from 'react'
 import { ArrowRight } from 'lucide-react'
-import type { DatasetSnapshot } from '@/types/snapshots'
+import type { DatasetSnapshot, MultiArmGridPoint } from '@/types/snapshots'
 import { ProfitCurveChart, type ProfitSeriesPoint } from '@/components/ProfitCurveChart'
-import { formatSignedDollars } from '@/lib/format'
+import { formatDeltaDollars, formatSignedDollars } from '@/lib/format'
 
 interface OverviewStudioProps {
   dataset: DatasetSnapshot
@@ -15,7 +15,6 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
   const [budgetPct, setBudgetPct] = useState<number>(35)
   const [offerCost, setOfferCost] = useState<number>(dataset.default_offer_cost)
 
-  // Reset offer cost cleanly when dataset changes
   const [prevDatasetId, setPrevDatasetId] = useState<string>(dataset.dataset_id)
   if (dataset.dataset_id !== prevDatasetId) {
     setPrevDatasetId(dataset.dataset_id)
@@ -30,10 +29,14 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
     return dataset.budget_grid.map((pt) => {
       const k = pt.targeted_count
       const costTotal = offerCost * k
+      const net = pt.causal_gross_uplift - costTotal
+      const margin = 1.96 * (pt.causal_se ?? 0)
       return {
         budgetPct: pt.budget_pct,
         targetedCount: k,
-        causalNet: pt.causal_gross_uplift - costTotal,
+        causalNet: net,
+        causalCiLow: net - margin,
+        causalCiHigh: net + margin,
         churnNet: pt.churn_gross_uplift - costTotal,
         randomNet: treatAllGross * (k / nRows) - costTotal,
       }
@@ -43,23 +46,25 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
   const activePoint =
     series.find((s) => s.budgetPct === budgetPct) ?? series[Math.min(6, series.length - 1)]
   const treatAllPoint = series[series.length - 1]
-  const treatAllNet = treatAllPoint?.causalNet ?? 0
+  const causalRounded = Math.round(activePoint?.causalNet ?? 0)
+  const churnRounded = Math.round(activePoint?.churnNet ?? 0)
+  const treatAllRounded = Math.round(treatAllPoint?.causalNet ?? 0)
+  const dollarDeltaVsChurn = causalRounded - churnRounded
+  const activeSpendTotal = Math.round((activePoint?.targetedCount ?? 0) * offerCost)
 
-  const liftVsChurnPct = useMemo(() => {
-    if (!activePoint) return 0
-    const denom = Math.max(100, Math.abs(activePoint.churnNet))
-    return ((activePoint.causalNet - activePoint.churnNet) / denom) * 100
-  }, [activePoint])
+  // Only show percentage lift when Churn ML baseline is clearly positive (> $200) to avoid negative-base distortion
+  const positivePctLift =
+    churnRounded > 200 ? ((dollarDeltaVsChurn / churnRounded) * 100).toFixed(1) : null
 
   const wasteSavedPct = 100 - budgetPct
 
   const datasetExplainer: Record<string, string> = {
     hillstrom:
-      'Real experiment: 64,000 online shoppers randomized into Men Promo, Women Promo, or No Email (11 features, winsorized spend).',
+      "Real RCT: 64,000 online shoppers randomized into Men's Promo, Women's Promo, or No Email (11 features, 99.5% winsorized spend).",
     synthetic:
-      'Controlled counterfactual benchmark: 12,000 customers with known individual lift, Sure Things, and negatively triggered Sleeping Dogs.',
+      'Controlled counterfactual benchmark: 12,000 users with known individual lift, Sure Things, and negatively triggered Sleeping Dogs.',
     criteo:
-      'Real ad-tech trial: 13.98M display ad sessions summarized out-of-core with DuckDB (180,000 stratified sample, 12 browsing features).',
+      'Real ad-tech trial: 13.98M display ad sessions queried out-of-core via DuckDB (180,000 stratified sample, 12 browsing features).',
   }
 
   const quadrantCards = [
@@ -67,7 +72,7 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
       name: 'Persuadables',
       pct: dataset.quadrants.persuadables_pct,
       dotClass: 'bg-atelier-emerald',
-      note: 'Target first — generates real lift',
+      note: 'Target first — real incremental lift',
     },
     {
       name: 'Sure Things',
@@ -85,51 +90,59 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
       name: 'Sleeping Dogs',
       pct: dataset.quadrants.sleeping_dogs_pct,
       dotClass: 'bg-atelier-terracotta',
-      note: 'Hard blocked — offer causes churn',
+      note: 'Hard-blocked — triggers churn',
     },
   ]
 
-  const multiArm = dataset.extra_meta?.multi_arm_allocation as
-    | {
-        budget_cap_usd: number
-        spent_usd: number
-        assigned_mens_email: number
-        assigned_womens_email: number
-        holdout_no_email: number
-      }
-    | undefined
+  // Sync Multi-Arm Knapsack Split cleanly with active budget % and offer cost
+  const multiArmGrid = dataset.extra_meta?.multi_arm_grid as MultiArmGridPoint[] | undefined
+  const activeMultiArm = useMemo(() => {
+    if (!multiArmGrid || multiArmGrid.length === 0) return null
+    const closest = multiArmGrid.reduce((prev, curr) =>
+      Math.abs(curr.budget_pct - budgetPct) < Math.abs(prev.budget_pct - budgetPct) ? curr : prev
+    )
+    return {
+      ...closest,
+      synced_cap_usd: Math.round((budgetPct / 100) * dataset.n_rows * offerCost),
+    }
+  }, [multiArmGrid, budgetPct, dataset.n_rows, offerCost])
+
+  const bestRow = dataset.models.find((m) => m.model_name === dataset.best_model_name)
 
   return (
-    <section aria-label="Causal Profit Simulator Overview" className="space-y-8">
+    <section aria-label="Causal Profit Simulator Overview" className="space-y-5">
       {/* Compact Editorial Hero Strip */}
-      <div className="flex flex-col justify-between gap-6 border-b border-atelier-border pb-7 md:flex-row md:items-end">
-        <div className="max-w-2xl space-y-2">
+      <div className="flex flex-col justify-between gap-4 border-b border-atelier-border pb-4 md:flex-row md:items-end">
+        <div className="max-w-2xl space-y-1">
           <p className="editorial-eyebrow">Decision Intelligence · {dataset.title}</p>
-          <h1 className="font-display text-4xl font-normal tracking-tight text-atelier-obsidian sm:text-5xl">
+          <h1 className="font-display text-3xl font-normal tracking-tight text-atelier-obsidian sm:text-4xl">
             {'Target only '}
             <span className="italic text-atelier-gold-text">the Persuadables</span>
           </h1>
-          <p className="text-sm leading-relaxed text-atelier-slate">{dataset.subtitle}</p>
-          <p className="text-xs text-atelier-charcoal/80">
-            {datasetExplainer[dataset.dataset_id] ?? ''}
+          <p className="text-xs leading-relaxed text-atelier-slate sm:text-sm">
+            {datasetExplainer[dataset.dataset_id] ?? dataset.subtitle}
           </p>
         </div>
 
-        <div className="flex shrink-0 items-center gap-8 border-t border-atelier-border pt-4 md:border-t-0 md:pt-0">
+        <div className="flex shrink-0 items-center gap-7 border-t border-atelier-border pt-3 md:border-t-0 md:pt-0">
           <div>
             <div
-              className={`font-body text-3xl font-medium tabular-nums ${
-                liftVsChurnPct >= 0 ? 'text-atelier-emerald' : 'text-atelier-slate'
+              className={`font-body text-2xl font-medium tabular-nums sm:text-3xl ${
+                dollarDeltaVsChurn >= 0 ? 'text-atelier-emerald' : 'text-atelier-slate'
               }`}
             >
-              {liftVsChurnPct >= 0 ? '+' : ''}
-              {liftVsChurnPct.toFixed(1)}%
+              {formatDeltaDollars(dollarDeltaVsChurn)}
+              {positivePctLift && (
+                <span className="ml-1.5 text-sm font-normal text-atelier-emerald">
+                  (+{positivePctLift}%)
+                </span>
+              )}
             </div>
-            <div className="text-xs text-atelier-slate">Net Profit vs Churn ML</div>
+            <div className="text-xs text-atelier-slate">Net Lift vs. Standard Churn ML</div>
           </div>
-          <div className="h-10 w-px bg-atelier-border" aria-hidden="true" />
+          <div className="h-9 w-px bg-atelier-border" aria-hidden="true" />
           <div>
-            <div className="font-body text-3xl font-medium tabular-nums text-atelier-obsidian">
+            <div className="font-body text-2xl font-medium tabular-nums text-atelier-obsidian sm:text-3xl">
               {wasteSavedPct}%
             </div>
             <div className="text-xs text-atelier-slate">Offer Spend Eliminated</div>
@@ -138,22 +151,22 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
       </div>
 
       {/* Main Split Studio */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+      <div className="grid grid-cols-1 gap-5 lg:grid-cols-12">
         {/* Left Cream Control Panel */}
-        <aside className="rounded-xl border border-atelier-border bg-atelier-cream p-6 lg:col-span-4">
-          <div className="space-y-6">
+        <aside className="rounded-xl border border-atelier-border bg-atelier-cream p-5 lg:col-span-4">
+          <div className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="editorial-eyebrow text-atelier-obsidian">
                 Budget &amp; Offer Studio
               </span>
               <span className="text-xs tabular-nums text-atelier-slate">
-                n = {dataset.n_rows.toLocaleString()}
+                Spend: ${activeSpendTotal.toLocaleString()}
               </span>
             </div>
 
             {/* Budget Slider */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs sm:text-sm">
                 <label htmlFor="budget-slider" className="font-medium text-atelier-obsidian">
                   Campaign Budget
                 </label>
@@ -177,8 +190,8 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
             </div>
 
             {/* Offer Cost Slider */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between text-sm">
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between text-xs sm:text-sm">
                 <label htmlFor="cost-slider" className="font-medium text-atelier-obsidian">
                   Offer Cost / User
                 </label>
@@ -199,30 +212,29 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
             </div>
 
             {/* 3 Strategy Comparison Cards */}
-            <div className="space-y-3 pt-1">
-              <div className="rounded-lg border-2 border-atelier-gold bg-atelier-card px-4 py-3.5 shadow-sm">
+            <div className="space-y-2.5 pt-1">
+              <div className="rounded-lg border-2 border-atelier-gold bg-atelier-card px-3.5 py-2.5 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <div className="text-sm font-medium text-atelier-obsidian">
                       Causal Uplift Policy
                     </div>
                     <div className="text-[11px] text-atelier-slate">
-                      Model: {dataset.best_model_name}
+                      {dataset.best_model_name} (Best OOF Qini{' '}
+                      {bestRow ? bestRow.qini.toFixed(4) : ''}) · AIPW evaluated
                     </div>
                   </div>
                   <div
-                    className={`text-base font-semibold tabular-nums ${
-                      (activePoint?.causalNet ?? 0) >= 0
-                        ? 'text-atelier-emerald'
-                        : 'text-atelier-terracotta'
+                    className={`shrink-0 text-base font-semibold tabular-nums ${
+                      causalRounded >= 0 ? 'text-atelier-emerald' : 'text-atelier-terracotta'
                     }`}
                   >
-                    {formatSignedDollars(activePoint?.causalNet ?? 0)} Net
+                    {formatSignedDollars(causalRounded)} Net
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-atelier-border bg-atelier-card px-4 py-3.5">
+              <div className="rounded-lg border border-atelier-border bg-atelier-card px-3.5 py-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <div className="text-sm font-medium text-atelier-obsidian">
@@ -232,54 +244,66 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
                       Targets high-propensity baseline
                     </div>
                   </div>
-                  <div className="text-sm font-semibold tabular-nums text-atelier-obsidian">
-                    {formatSignedDollars(activePoint?.churnNet ?? 0)} Net
+                  <div
+                    className={`shrink-0 text-sm font-semibold tabular-nums ${
+                      churnRounded >= 0 ? 'text-atelier-obsidian' : 'text-atelier-terracotta'
+                    }`}
+                  >
+                    {formatSignedDollars(churnRounded)} Net
                   </div>
                 </div>
               </div>
 
-              <div className="rounded-lg border border-atelier-border bg-atelier-card px-4 py-3.5">
+              <div className="rounded-lg border border-atelier-border bg-atelier-card px-3.5 py-2.5">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <div className="text-sm font-medium text-atelier-obsidian">
                       Send to Everyone (100%)
                     </div>
                     <div className="text-[11px] text-atelier-slate">
-                      Blanket promotion without filtering
+                      Blanket promo without uplift filtering
                     </div>
                   </div>
                   <div
-                    className={`text-sm font-semibold tabular-nums ${
-                      treatAllNet >= 0 ? 'text-atelier-obsidian' : 'text-atelier-terracotta'
+                    className={`shrink-0 text-sm font-semibold tabular-nums ${
+                      treatAllRounded >= 0 ? 'text-atelier-obsidian' : 'text-atelier-terracotta'
                     }`}
                   >
-                    {formatSignedDollars(treatAllNet)}
+                    {formatSignedDollars(treatAllRounded)}
                   </div>
                 </div>
               </div>
             </div>
 
-            {multiArm && (
-              <div className="border-t border-atelier-border pt-4 text-xs text-atelier-slate">
-                <div className="mb-1.5 font-medium uppercase tracking-[0.12em] text-atelier-obsidian">
-                  Multi-Arm Knapsack Split (${multiArm.budget_cap_usd.toLocaleString()} Cap)
+            {activeMultiArm && (
+              <div className="border-t border-atelier-border pt-3 text-xs text-atelier-slate">
+                <div className="flex items-center justify-between font-medium uppercase tracking-[0.1em] text-atelier-obsidian">
+                  <span>Multi-Arm Knapsack</span>
+                  <span className="tabular-nums text-atelier-gold-text">
+                    {activeMultiArm.budget_pct}% Tier (~$
+                    {Math.round(activeMultiArm.budget_cap_usd).toLocaleString()} Cap)
+                  </span>
                 </div>
-                <div className="grid grid-cols-3 gap-2 text-center tabular-nums">
-                  <div className="rounded border border-atelier-border bg-atelier-card p-2">
+                <p className="mt-0.5 text-[11px]">
+                  3-arm solver assigning Women&apos;s vs. Men&apos;s Email or Holdout at base cost
+                  (${dataset.default_offer_cost.toFixed(2)}).
+                </p>
+                <div className="mt-2 grid grid-cols-3 gap-2 text-center tabular-nums">
+                  <div className="rounded border border-atelier-border bg-atelier-card p-1.5">
                     <div className="font-semibold text-atelier-obsidian">
-                      {multiArm.assigned_womens_email.toLocaleString()}
+                      {activeMultiArm.assigned_womens_email.toLocaleString()}
                     </div>
-                    <div className="text-[10px]">Womens</div>
+                    <div className="text-[10px]">Women&apos;s</div>
                   </div>
-                  <div className="rounded border border-atelier-border bg-atelier-card p-2">
+                  <div className="rounded border border-atelier-border bg-atelier-card p-1.5">
                     <div className="font-semibold text-atelier-obsidian">
-                      {multiArm.assigned_mens_email.toLocaleString()}
+                      {activeMultiArm.assigned_mens_email.toLocaleString()}
                     </div>
-                    <div className="text-[10px]">Mens</div>
+                    <div className="text-[10px]">Men&apos;s</div>
                   </div>
-                  <div className="rounded border border-atelier-border bg-atelier-card p-2">
+                  <div className="rounded border border-atelier-border bg-atelier-card p-1.5">
                     <div className="font-semibold text-atelier-slate">
-                      {multiArm.holdout_no_email.toLocaleString()}
+                      {activeMultiArm.holdout_no_email.toLocaleString()}
                     </div>
                     <div className="text-[10px]">Holdout</div>
                   </div>
@@ -290,7 +314,7 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
             <button
               type="button"
               onClick={onJumpToBenchmarks}
-              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded bg-atelier-obsidian px-4 py-3 text-xs font-medium uppercase tracking-[0.16em] text-atelier-alabaster transition-colors hover:bg-atelier-charcoal"
+              className="flex w-full cursor-pointer items-center justify-center gap-2 rounded bg-atelier-obsidian px-4 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-atelier-alabaster transition-colors hover:bg-atelier-charcoal"
             >
               Inspect SQL Rules &amp; Model Proof
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
@@ -298,26 +322,25 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
           </div>
         </aside>
 
-        {/* Right Crisp White Chart & 4-Quadrant Card */}
-        <div className="flex flex-col justify-between gap-6 rounded-xl border border-atelier-border bg-atelier-card p-6 lg:col-span-8">
+        {/* Right Crisp White Chart & Above-the-Fold 4-Quadrant Strip */}
+        <div className="flex flex-col justify-between gap-4 rounded-xl border border-atelier-border bg-atelier-card p-5 lg:col-span-8">
           <ProfitCurveChart
             points={series}
             activeBudgetPct={budgetPct}
             onSelectBudgetPct={setBudgetPct}
           />
 
-          {/* 4-Quadrant Strip directly below chart */}
           <div className="grid grid-cols-2 divide-y divide-atelier-border rounded-lg border border-atelier-border bg-atelier-alabaster sm:grid-cols-4 sm:divide-x sm:divide-y-0">
             {quadrantCards.map((q) => (
-              <div key={q.name} className="p-3.5">
-                <div className="text-xs text-atelier-slate">{q.name}</div>
-                <div className="mt-1 flex items-center gap-2">
-                  <span className="font-body text-xl font-semibold tabular-nums text-atelier-obsidian">
+              <div key={q.name} className="px-3.5 py-2.5">
+                <div className="text-[11px] font-medium text-atelier-slate">{q.name}</div>
+                <div className="mt-0.5 flex items-center gap-2">
+                  <span className="font-body text-lg font-semibold tabular-nums text-atelier-obsidian">
                     {q.pct}%
                   </span>
-                  <span className={`h-2.5 w-2.5 rounded-full ${q.dotClass}`} aria-hidden="true" />
+                  <span className={`h-2 w-2 rounded-full ${q.dotClass}`} aria-hidden="true" />
                 </div>
-                <div className="mt-0.5 text-[11px] leading-snug text-atelier-slate">{q.note}</div>
+                <div className="text-[11px] leading-tight text-atelier-slate">{q.note}</div>
               </div>
             ))}
           </div>

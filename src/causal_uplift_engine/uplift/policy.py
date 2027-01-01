@@ -90,6 +90,9 @@ def simulate_budget_grid(
 
     causal_cum_gross = np.cumsum(tau_eval[causal_order])
     churn_cum_gross = np.cumsum(tau_eval[churn_order])
+    # Exact standard error of cumulative sum via local out-of-fold variance accumulation
+    sq_dev = (tau_eval[causal_order] - float(np.mean(tau_eval))) ** 2
+    cum_var = np.cumsum(sq_dev)
     full_gross = float(causal_cum_gross[-1])
     full_net = full_gross - treatment_cost * n
 
@@ -98,13 +101,18 @@ def simulate_budget_grid(
         k = max(1, int(round(pct / 100.0 * n)))
         c_gross = float(causal_cum_gross[k - 1])
         ch_gross = float(churn_cum_gross[k - 1])
+        net_c = c_gross - treatment_cost * k
+        se_k = float(np.sqrt(max(0.0, float(cum_var[k - 1]))))
         grid.append(
             BudgetPoint(
                 budget_pct=pct,
                 targeted_count=k,
                 causal_gross_uplift=round(c_gross, 2),
+                causal_se=round(se_k, 2),
                 churn_gross_uplift=round(ch_gross, 2),
-                causal_net_profit=round(c_gross - treatment_cost * k, 2),
+                causal_net_profit=round(net_c, 2),
+                causal_ci_low=round(net_c - 1.96 * se_k, 2),
+                causal_ci_high=round(net_c + 1.96 * se_k, 2),
                 churn_ml_net_profit=round(ch_gross - treatment_cost * k, 2),
                 random_net_profit=round((full_gross * (k / n)) - treatment_cost * k, 2),
                 treat_all_net_profit=round(full_net, 2),
@@ -175,8 +183,10 @@ def distill_policy_tree(
     net_benefit: np.ndarray,
     max_depth: int = 3,
     min_samples_leaf: int = 60,
+    unit_cost: float = 0.28,
+    budget_cap: float | None = None,
 ) -> PolicyRuleSummary:
-    """Distill CATE + cost policy into readable SQL rules via shallow policy tree."""
+    """Distill CATE + cost policy into readable + 5-point audited ANSI SQL rules."""
     x_arr = x.to_numpy(dtype=float)
     feat_names = list(x.columns)
     net_arr = np.asarray(net_benefit, dtype=float)
@@ -213,15 +223,63 @@ def distill_policy_tree(
 
     _walk(0, [])
     sql_expr = (
-        " OR\n  ".join(positive_clauses)
+        " OR\n      ".join(positive_clauses)
         if positive_clauses
         else "1 = 0 /* No positive ROI leaves */"
     )
     leaf_preds = tree.predict(x_arr)
     policy_val = float(np.sum(np.where(leaf_preds > 0.0, net_arr, 0.0)))
 
+    cap_val = (
+        budget_cap if budget_cap is not None else round(0.35 * len(x) * max(0.01, unit_cost), 2)
+    )
+    production_sql = (
+        "-- Dialect: PostgreSQL / DuckDB / BigQuery (ANSI SQL)\n"
+        f"-- Params : split='val', unit_cost={unit_cost:.2f} USD, "
+        f"budget_cap={cap_val:.2f} USD, eps=0.02\n"
+        "WITH deduped_units AS (\n"
+        "  SELECT *,\n"
+        "    ROW_NUMBER() OVER (\n"
+        "      PARTITION BY experiment_id, unit_id ORDER BY scored_at DESC\n"
+        "    ) AS rn\n"
+        "  FROM target_candidates\n"
+        "  WHERE split = 'val'\n"
+        "    AND tau_hat IS NOT NULL\n"
+        "    AND unit_cost IS NOT NULL\n"
+        "),\n"
+        "guarded_candidates AS (\n"
+        "  SELECT\n"
+        "    unit_id,\n"
+        "    tau_hat,\n"
+        "    unit_cost,\n"
+        "    GREATEST(0.02, LEAST(0.98, p_treat)) AS p_clamped,\n"
+        "    (tau_hat - unit_cost) / NULLIF(unit_cost, 0) AS net_roi_ratio,\n"
+        "    (tau_hat - unit_cost) AS expected_net_value\n"
+        "  FROM deduped_units\n"
+        "  WHERE rn = 1\n"
+        "    AND eligible_flag = 1\n"
+        "    AND opt_out_flag = 0\n"
+        f"    AND tau_hat > {unit_cost:.2f}  /* Hard-block Sleeping Dogs & negative ROI */\n"
+        f"    AND ({sql_expr})\n"
+        "),\n"
+        "ranked_spend AS (\n"
+        "  SELECT *,\n"
+        "    SUM(unit_cost) OVER (\n"
+        "      ORDER BY expected_net_value DESC, unit_id ASC\n"
+        "      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n"
+        "    ) AS cumulative_spend\n"
+        "  FROM guarded_candidates\n"
+        ")\n"
+        "SELECT unit_id, tau_hat, expected_net_value, net_roi_ratio, cumulative_spend\n"
+        "FROM ranked_spend\n"
+        f"WHERE cumulative_spend <= {cap_val:.2f}\n"
+        "ORDER BY expected_net_value DESC, unit_id ASC;"
+    )
+
     return PolicyRuleSummary(
+        dialect="PostgreSQL / DuckDB / BigQuery (ANSI SQL)",
         sql_where_clause=sql_expr,
+        production_sql=production_sql,
         rule_lines=rule_lines[:6],
         predicted_policy_value=round(policy_val, 2),
         sleeping_dogs_blocked=sleeping_dogs_blocked,

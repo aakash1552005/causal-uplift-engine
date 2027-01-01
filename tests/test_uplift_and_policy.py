@@ -111,6 +111,7 @@ def test_erupt_budget_grid_knapsack_and_sql_policy_tree() -> None:
     # Causal policy at 35-45% should achieve higher net profit than treating 100%
     mid_pt = next(p for p in grid if p.budget_pct == 40)
     full_pt = next(p for p in grid if p.budget_pct == 100)
+    assert mid_pt.causal_ci_low <= mid_pt.causal_net_profit <= mid_pt.causal_ci_high
     assert mid_pt.causal_net_profit > full_pt.causal_net_profit
     assert mid_pt.causal_net_profit > mid_pt.churn_ml_net_profit
 
@@ -138,8 +139,12 @@ def test_erupt_budget_grid_knapsack_and_sql_policy_tree() -> None:
         net_benefit=rev_cate - 2.0,
         max_depth=3,
         min_samples_leaf=80,
+        unit_cost=2.0,
     )
     assert "WHERE" not in tree_summary.sql_where_clause  # Returns condition expression cleanly
+    assert "ROW_NUMBER()" in tree_summary.production_sql
+    assert "NULLIF" in tree_summary.production_sql
+    assert "ORDER BY expected_net_value DESC, unit_id ASC" in tree_summary.production_sql
     assert len(tree_summary.rule_lines) >= 1
     assert tree_summary.sleeping_dogs_blocked >= 0
 

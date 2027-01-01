@@ -9,7 +9,7 @@ import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.preprocessing import StandardScaler
 
-from causal_uplift_engine.schemas import BalanceReport, CovariateBalanceItem
+from causal_uplift_engine.schemas import BalanceReport, CovariateBalanceItem, PropensityBin
 
 
 def audit_covariate_balance(
@@ -65,6 +65,21 @@ def audit_covariate_balance(
     overlap_mask = (e_hat >= trim_eps) & (e_hat <= 1.0 - trim_eps)
     overlap_retained_pct = 100.0 * float(np.mean(overlap_mask))
 
+    edges = np.linspace(0.0, 1.0, 11)
+    ctrl_hist, _ = np.histogram(e_hat[ctrl_mask], bins=edges)
+    trt_hist, _ = np.histogram(e_hat[trt_mask], bins=edges)
+    n_c = max(1, int(ctrl_mask.sum()))
+    n_t = max(1, int(trt_mask.sum()))
+    propensity_bins = [
+        PropensityBin(
+            bin_label=f"{edges[i]:.1f}–{edges[i + 1]:.1f}",
+            midpoint=round(float(0.5 * (edges[i] + edges[i + 1])), 2),
+            control_pct=round(100.0 * float(ctrl_hist[i]) / n_c, 2),
+            treated_pct=round(100.0 * float(trt_hist[i]) / n_t, 2),
+        )
+        for i in range(len(edges) - 1)
+    ]
+
     return BalanceReport(
         balanced=bool(max_abs_smd < smd_threshold),
         max_abs_smd=round(max_abs_smd, 4),
@@ -72,4 +87,5 @@ def audit_covariate_balance(
         ess_ratio=round(ess_ratio, 4),
         overlap_retained_pct=round(overlap_retained_pct, 2),
         items=items,
+        propensity_bins=propensity_bins,
     )

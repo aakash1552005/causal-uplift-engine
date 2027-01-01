@@ -1,13 +1,15 @@
 'use client'
 
 import React, { useMemo, useState } from 'react'
-import { Table } from 'lucide-react'
+import { Sparkles, Table } from 'lucide-react'
 import { formatDeltaDollars, formatSignedDollars } from '@/lib/format'
 
 export interface ProfitSeriesPoint {
   budgetPct: number
   targetedCount: number
   causalNet: number
+  causalCiLow: number
+  causalCiHigh: number
   churnNet: number
   randomNet: number
 }
@@ -18,13 +20,34 @@ interface ProfitCurveChartProps {
   onSelectBudgetPct: (pct: number) => void
 }
 
-function formatCurrency(val: number): string {
-  const sign = val < 0 ? '-' : ''
+function formatAxisTick(val: number): string {
+  if (Math.abs(val) < 0.5) return '$0'
+  const sign = val < 0 ? '-$' : '$'
   const abs = Math.abs(val)
   if (abs >= 1000) {
-    return `${sign}$${(abs / 1000).toFixed(1)}k`
+    const k = abs / 1000
+    return Number.isInteger(k) ? `${sign}${k}k` : `${sign}${k.toFixed(1)}k`
   }
-  return `${sign}$${Math.round(abs)}`
+  return `${sign}${Math.round(abs)}`
+}
+
+function buildNiceTicks(rawMin: number, rawMax: number): { ticks: number[]; yMin: number; yMax: number } {
+  const minWithZero = Math.min(0, rawMin)
+  const maxWithZero = Math.max(0, rawMax)
+  const rawSpan = Math.max(400, maxWithZero - minWithZero)
+  const roughStep = rawSpan / 4
+  const magnitude = 10 ** Math.floor(Math.log10(roughStep))
+  const residual = roughStep / magnitude
+  const cleanMul = residual <= 1 ? 1 : residual <= 2 ? 2 : residual <= 2.5 ? 2.5 : residual <= 5 ? 5 : 10
+  const step = Math.max(200, cleanMul * magnitude)
+
+  const yMin = Math.floor(minWithZero / step) * step
+  const yMax = Math.ceil(maxWithZero / step) * step
+  const ticks: number[] = []
+  for (let v = yMin; v <= yMax + step * 0.01; v += step) {
+    ticks.push(Math.round(v))
+  }
+  return { ticks, yMin, yMax }
 }
 
 function smoothPath(coords: Array<{ x: number; y: number }>): string {
@@ -51,35 +74,55 @@ export function ProfitCurveChart({
   onSelectBudgetPct,
 }: ProfitCurveChartProps) {
   const [showTable, setShowTable] = useState(false)
+  const [showBand, setShowBand] = useState(true)
   const [hoveredPct, setHoveredPct] = useState<number | null>(null)
+
+  const peakPt = useMemo(
+    () => points.reduce((best, curr) => (curr.causalNet > best.causalNet ? curr : best), points[0]),
+    [points]
+  )
 
   const chartData = useMemo(() => {
     const width = 680
-    const height = 270
-    const padL = 62
-    const padR = 24
-    const padT = 22
-    const padB = 34
+    const height = 246
+    const padL = 56
+    const padR = 26
+    const padT = 26
+    const padB = 30
     const innerW = width - padL - padR
     const innerH = height - padT - padB
 
-    const allVals = [0, ...points.flatMap((p) => [p.causalNet, p.churnNet])]
-    const rawMin = Math.min(...allVals)
-    const rawMax = Math.max(...allVals)
-    const span = Math.max(100, rawMax - rawMin)
-    const yMin = rawMin - span * 0.08
-    const yMax = rawMax + span * 0.12
+    const allVals = [
+      0,
+      ...points.flatMap((p) =>
+        showBand ? [p.causalCiLow, p.causalCiHigh, p.churnNet] : [p.causalNet, p.churnNet]
+      ),
+    ]
+    const { ticks, yMin, yMax } = buildNiceTicks(Math.min(...allVals), Math.max(...allVals))
 
     const toX = (pct: number) => padL + (pct / 100) * innerW
-    const toY = (val: number) => padT + ((yMax - val) / (yMax - yMin)) * innerH
+    const toY = (val: number) => padT + ((yMax - val) / Math.max(1, yMax - yMin)) * innerH
 
-    const fullCausal = [{ x: toX(0), y: toY(0) }, ...points.map((p) => ({ x: toX(p.budgetPct), y: toY(p.causalNet) }))]
-    const fullChurn = [{ x: toX(0), y: toY(0) }, ...points.map((p) => ({ x: toX(p.budgetPct), y: toY(p.churnNet) }))]
+    const fullCausal = [
+      { x: toX(0), y: toY(0) },
+      ...points.map((p) => ({ x: toX(p.budgetPct), y: toY(p.causalNet) })),
+    ]
+    const fullChurn = [
+      { x: toX(0), y: toY(0) },
+      ...points.map((p) => ({ x: toX(p.budgetPct), y: toY(p.churnNet) })),
+    ]
 
-    const gridTicks = Array.from({ length: 5 }, (_, idx) => {
-      const val = yMin + ((yMax - yMin) * idx) / 4
-      return { val, y: toY(val) }
-    })
+    const upperCoords = [
+      { x: toX(0), y: toY(0) },
+      ...points.map((p) => ({ x: toX(p.budgetPct), y: toY(p.causalCiHigh) })),
+    ]
+    const lowerCoords = [
+      { x: toX(0), y: toY(0) },
+      ...points.map((p) => ({ x: toX(p.budgetPct), y: toY(p.causalCiLow) })),
+    ].reverse()
+    const bandPolygon = [...upperCoords, ...lowerCoords]
+      .map((pt) => `${pt.x.toFixed(1)},${pt.y.toFixed(1)}`)
+      .join(' ')
 
     const displayPct = hoveredPct ?? activeBudgetPct
     const activePt =
@@ -97,46 +140,71 @@ export function ProfitCurveChart({
       zeroY: toY(0),
       causalPath: smoothPath(fullCausal),
       churnPath: smoothPath(fullChurn),
-      gridTicks,
+      bandPolygon,
+      gridTicks: ticks.map((val) => ({ val, y: toY(val) })),
       markerX: toX(activePt.budgetPct),
       markerY: toY(activePt.causalNet),
+      peakX: toX(peakPt.budgetPct),
+      peakY: toY(peakPt.causalNet),
       activePt,
       xTicks: [0, 20, 35, 50, 75, 100].map((pct) => ({ pct, x: toX(pct) })),
       toX,
       toY,
     }
-  }, [points, activeBudgetPct, hoveredPct])
+  }, [points, activeBudgetPct, hoveredPct, peakPt, showBand])
 
   return (
-    <div className="space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="font-body text-base font-medium text-atelier-obsidian">
             Incremental Net Profit vs. Budget %
           </h2>
           <p className="text-xs text-atelier-slate">
-            Click or scrub along the curve to inspect expected net profit vs. standard churn ML.
+            Click curve or scrub to compare targeting depth; dashed horizontal marks $0 breakeven.
           </p>
         </div>
-        <div className="flex items-center gap-4 text-xs text-atelier-slate">
-          <span className="inline-flex items-center gap-2 font-medium text-atelier-obsidian">
-            <span className="inline-block h-0.5 w-5 bg-atelier-gold" aria-hidden="true" />
-            Causal Uplift
+
+        <div className="flex flex-wrap items-center gap-2.5 text-xs text-atelier-slate">
+          <span className="inline-flex items-center gap-1.5 font-medium text-atelier-obsidian">
+            <span className="inline-block h-0.5 w-4 bg-atelier-gold" aria-hidden="true" />
+            Causal
           </span>
-          <span className="inline-flex items-center gap-2">
+          <span className="inline-flex items-center gap-1.5">
             <span
-              className="inline-block h-0 w-5 border-t-2 border-dashed border-atelier-slate"
+              className="inline-block h-0 w-4 border-t-2 border-dashed border-atelier-slate"
               aria-hidden="true"
             />
-            Churn Baseline
+            Churn ML
           </span>
           <button
             type="button"
+            onClick={() => setShowBand((b) => !b)}
+            className={`cursor-pointer rounded border px-2 py-0.5 text-[11px] font-medium transition-colors ${
+              showBand
+                ? 'border-atelier-gold/70 bg-atelier-cream text-atelier-obsidian'
+                : 'border-atelier-border text-atelier-slate hover:bg-atelier-alabaster'
+            }`}
+            aria-pressed={showBand}
+          >
+            95% CI Band
+          </button>
+          <button
+            type="button"
+            onClick={() => onSelectBudgetPct(peakPt.budgetPct)}
+            className="inline-flex cursor-pointer items-center gap-1 rounded border border-atelier-emerald/40 bg-atelier-emerald-tint px-2 py-0.5 text-[11px] font-semibold text-atelier-emerald transition-colors hover:bg-atelier-emerald hover:text-atelier-alabaster"
+            title="Snap slider to maximum profit budget"
+          >
+            <Sparkles className="h-3 w-3" aria-hidden="true" />
+            Peak: {peakPt.budgetPct}% ({formatSignedDollars(peakPt.causalNet)})
+          </button>
+          <button
+            type="button"
             onClick={() => setShowTable((prev) => !prev)}
-            className="inline-flex cursor-pointer items-center gap-1 rounded border border-atelier-border px-2 py-1 text-[11px] font-medium text-atelier-charcoal transition-colors hover:bg-atelier-cream"
+            className="inline-flex cursor-pointer items-center gap-1 rounded border border-atelier-border px-2 py-0.5 text-[11px] font-medium text-atelier-charcoal transition-colors hover:bg-atelier-cream"
             aria-expanded={showTable}
           >
-            <Table className="h-3.5 w-3.5" aria-hidden="true" />
+            <Table className="h-3 w-3" aria-hidden="true" />
             {showTable ? 'Hide Data' : 'Data Table'}
           </button>
         </div>
@@ -147,41 +215,48 @@ export function ProfitCurveChart({
           viewBox={`0 0 ${chartData.width} ${chartData.height}`}
           className="h-auto w-full overflow-visible"
           role="img"
-          aria-label={`Net profit curve comparing Causal Uplift (${formatCurrency(chartData.activePt.causalNet)} at ${chartData.activePt.budgetPct}% budget) against Churn ML (${formatCurrency(chartData.activePt.churnNet)})`}
+          aria-label={`Net profit curve comparing Causal Uplift (${formatSignedDollars(chartData.activePt.causalNet)} Net at ${chartData.activePt.budgetPct}% budget) against Churn ML (${formatSignedDollars(chartData.activePt.churnNet)} Net)`}
           onMouseLeave={() => setHoveredPct(null)}
         >
-          {/* Horizontal gridlines */}
-          {chartData.gridTicks.map((t, i) => (
-            <g key={i}>
+          {/* Clean Horizontal Gridlines */}
+          {chartData.gridTicks.map((t) => (
+            <g key={t.val}>
               <line
                 x1={chartData.padL}
                 x2={chartData.width - chartData.padR}
                 y1={t.y}
                 y2={t.y}
-                stroke="#EAE6DF"
-                strokeWidth={1}
+                stroke={t.val === 0 ? '#A89F91' : '#EAE6DF'}
+                strokeWidth={t.val === 0 ? 1.4 : 1}
+                strokeDasharray={t.val === 0 ? '4 4' : undefined}
               />
               <text
-                x={chartData.padL - 10}
+                x={chartData.padL - 8}
                 y={t.y + 4}
                 textAnchor="end"
-                className="fill-atelier-slate font-body text-[11px] tabular-nums"
+                className={`font-body text-[11px] tabular-nums ${
+                  t.val === 0 ? 'fill-atelier-obsidian font-semibold' : 'fill-atelier-slate'
+                }`}
               >
-                {formatCurrency(t.val)}
+                {formatAxisTick(t.val)}
               </text>
             </g>
           ))}
 
-          {/* Break-even $0 line */}
           {chartData.zeroY >= chartData.padT && chartData.zeroY <= chartData.height - chartData.padB && (
-            <line
-              x1={chartData.padL}
-              x2={chartData.width - chartData.padR}
-              y1={chartData.zeroY}
-              y2={chartData.zeroY}
-              stroke="#D3CCC0"
-              strokeWidth={1.25}
-            />
+            <text
+              x={chartData.width - chartData.padR}
+              y={chartData.zeroY - 5}
+              textAnchor="end"
+              className="fill-atelier-slate font-body text-[10px] font-medium"
+            >
+              $0 Breakeven
+            </text>
+          )}
+
+          {/* Shaded 95% Confidence Band */}
+          {showBand && (
+            <polygon points={chartData.bandPolygon} fill="#C9A84C" fillOpacity={0.14} />
           )}
 
           {/* Churn baseline dashed line */}
@@ -202,6 +277,30 @@ export function ProfitCurveChart({
             strokeLinecap="round"
           />
 
+          {/* Subtle Peak marker when active slider differs from peak */}
+          {peakPt.budgetPct !== chartData.activePt.budgetPct && (
+            <g>
+              <line
+                x1={chartData.peakX}
+                x2={chartData.peakX}
+                y1={chartData.peakY}
+                y2={chartData.height - chartData.padB}
+                stroke="#1B6148"
+                strokeWidth={1}
+                strokeDasharray="2 3"
+                opacity={0.55}
+              />
+              <circle
+                cx={chartData.peakX}
+                cy={chartData.peakY}
+                r={4.5}
+                fill="#FFFFFF"
+                stroke="#1B6148"
+                strokeWidth={2}
+              />
+            </g>
+          )}
+
           {/* Vertical marker line at active/hovered budget */}
           <line
             x1={chartData.markerX}
@@ -213,7 +312,7 @@ export function ProfitCurveChart({
             strokeDasharray="3 4"
           />
 
-          {/* Interactive hit targets across all 20 percentiles */}
+          {/* Interactive hit targets */}
           {points.map((pt) => {
             const x = chartData.toX(pt.budgetPct)
             const y = chartData.toY(pt.causalNet)
@@ -243,21 +342,16 @@ export function ProfitCurveChart({
                       strokeWidth={2.5}
                     />
                     <g
-                      transform={`translate(${Math.min(chartData.width - 170, Math.max(chartData.padL + 8, x - 68))}, ${Math.max(chartData.padT + 4, y - 34)})`}
+                      transform={`translate(${Math.min(chartData.width - 178, Math.max(chartData.padL + 6, x - 78))}, ${Math.max(4, y - 32)})`}
                     >
-                      <rect
-                        width={150}
-                        height={24}
-                        rx={4}
-                        fill="#0A0A0A"
-                      />
+                      <rect width={162} height={24} rx={4} fill="#0A0A0A" />
                       <text
-                        x={75}
+                        x={81}
                         y={16}
                         textAnchor="middle"
                         className="fill-atelier-alabaster font-body text-[11px] font-medium tabular-nums"
                       >
-                        {pt.budgetPct}% · {formatCurrency(pt.causalNet)} Net
+                        {pt.budgetPct}% · {formatSignedDollars(pt.causalNet)} Net
                       </text>
                     </g>
                   </>
@@ -271,7 +365,7 @@ export function ProfitCurveChart({
             <text
               key={t.pct}
               x={t.x}
-              y={chartData.height - 10}
+              y={chartData.height - 8}
               textAnchor="middle"
               className={`font-body text-[11px] tabular-nums ${
                 t.pct === chartData.activePt.budgetPct
@@ -293,8 +387,9 @@ export function ProfitCurveChart({
                 <th className="py-1.5 pr-3 font-medium">Budget %</th>
                 <th className="py-1.5 pr-3 font-medium">Targeted</th>
                 <th className="py-1.5 pr-3 font-medium">Causal Net ($)</th>
+                <th className="py-1.5 pr-3 font-medium">95% CI ($)</th>
                 <th className="py-1.5 pr-3 font-medium">Churn ML ($)</th>
-                <th className="py-1.5 font-medium">Advantage ($)</th>
+                <th className="py-1.5 font-medium">Lift ($)</th>
               </tr>
             </thead>
             <tbody>
@@ -309,6 +404,9 @@ export function ProfitCurveChart({
                   <td className="py-1 pr-3">{p.targetedCount.toLocaleString()}</td>
                   <td className="py-1 pr-3 text-atelier-emerald">
                     {formatSignedDollars(p.causalNet)}
+                  </td>
+                  <td className="py-1 pr-3 text-atelier-slate">
+                    [{formatSignedDollars(p.causalCiLow)}, {formatSignedDollars(p.causalCiHigh)}]
                   </td>
                   <td className="py-1 pr-3">{formatSignedDollars(p.churnNet)}</td>
                   <td
