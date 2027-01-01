@@ -11,8 +11,8 @@ type TabId = 'overview' | 'trust' | 'benchmarks'
 
 const TABS: Array<{ id: TabId; label: string }> = [
   { id: 'overview', label: 'Overview' },
-  { id: 'trust', label: 'Trust Lab' },
-  { id: 'benchmarks', label: 'Benchmarks & SQL' },
+  { id: 'trust', label: 'Data Trust' },
+  { id: 'benchmarks', label: 'Model Proof' },
 ]
 
 export default function CausalWorkbenchPage() {
@@ -131,8 +131,7 @@ export default function CausalWorkbenchPage() {
       <footer className="border-t border-atelier-border bg-atelier-card px-4 py-5">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 text-xs text-atelier-slate sm:flex-row sm:px-6 lg:px-8">
           <span>
-            Causal Engine · Cross-Fitted DR-Learner, R-Learner (DML), Causal Forest, CUPAC &amp;
-            mSPRT
+            Causal Decision Engine · Uplift Targeting, Fair-Split Integrity &amp; ROI Optimization
           </span>
           <span className="tabular-nums">
             Corpus: {activeDataset.total_corpus_rows.toLocaleString()} total trials audited

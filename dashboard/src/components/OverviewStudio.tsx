@@ -52,7 +52,6 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
   const dollarDeltaVsChurn = causalRounded - churnRounded
   const activeSpendTotal = Math.round((activePoint?.targetedCount ?? 0) * offerCost)
 
-  // Only show percentage lift when Churn ML baseline is clearly positive (> $200) to avoid negative-base distortion
   const positivePctLift =
     churnRounded > 200 ? ((dollarDeltaVsChurn / churnRounded) * 100).toFixed(1) : null
 
@@ -60,11 +59,11 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
 
   const datasetExplainer: Record<string, string> = {
     hillstrom:
-      "Real RCT: 64,000 online shoppers randomized into Men's Promo, Women's Promo, or No Email (11 features, 99.5% winsorized spend).",
+      "Real store experiment: 64,000 online shoppers split fairly into Men's Promo, Women's Promo, or No Email (spending capped cleanly at the 99.5th percentile).",
     synthetic:
-      'Controlled counterfactual benchmark: 12,000 users with known individual lift, Sure Things, and negatively triggered Sleeping Dogs.',
+      'Controlled simulation: 12,000 customers with known true outcomes, separating loyal buyers from customers who cancel if bugged.',
     criteo:
-      'Real ad-tech trial: 13.98M display ad sessions queried out-of-core via DuckDB (180,000 stratified sample, 12 browsing features).',
+      'Real ad benchmark: 13.98 million ad sessions processed out-of-core via DuckDB (180,000 sample) to test precision at massive scale.',
   }
 
   const quadrantCards = [
@@ -72,7 +71,7 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
       name: 'Persuadables',
       pct: dataset.quadrants.persuadables_pct,
       dotClass: 'bg-atelier-emerald',
-      note: 'Target first — real incremental lift',
+      note: 'Target first — creates new sales',
     },
     {
       name: 'Sure Things',
@@ -84,7 +83,7 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
       name: 'Lost Causes',
       pct: dataset.quadrants.lost_causes_pct,
       dotClass: 'bg-[#C4BCB0]',
-      note: 'Skip offer — unresponsive',
+      note: 'Skip offer — won’t respond',
     },
     {
       name: 'Sleeping Dogs',
@@ -94,20 +93,13 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
     },
   ]
 
-  // Sync Multi-Arm Knapsack Split cleanly with active budget % and offer cost
   const multiArmGrid = dataset.extra_meta?.multi_arm_grid as MultiArmGridPoint[] | undefined
   const activeMultiArm = useMemo(() => {
     if (!multiArmGrid || multiArmGrid.length === 0) return null
-    const closest = multiArmGrid.reduce((prev, curr) =>
+    return multiArmGrid.reduce((prev, curr) =>
       Math.abs(curr.budget_pct - budgetPct) < Math.abs(prev.budget_pct - budgetPct) ? curr : prev
     )
-    return {
-      ...closest,
-      synced_cap_usd: Math.round((budgetPct / 100) * dataset.n_rows * offerCost),
-    }
-  }, [multiArmGrid, budgetPct, dataset.n_rows, offerCost])
-
-  const bestRow = dataset.models.find((m) => m.model_name === dataset.best_model_name)
+  }, [multiArmGrid, budgetPct])
 
   return (
     <section aria-label="Causal Profit Simulator Overview" className="space-y-5">
@@ -138,14 +130,14 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
                 </span>
               )}
             </div>
-            <div className="text-xs text-atelier-slate">Net Lift vs. Standard Churn ML</div>
+            <div className="text-xs text-atelier-slate">Extra Profit vs. Predictive ML</div>
           </div>
           <div className="h-9 w-px bg-atelier-border" aria-hidden="true" />
           <div>
             <div className="font-body text-2xl font-medium tabular-nums text-atelier-obsidian sm:text-3xl">
               {wasteSavedPct}%
             </div>
-            <div className="text-xs text-atelier-slate">Offer Spend Eliminated</div>
+            <div className="text-xs text-atelier-slate">Promo Spend Saved</div>
           </div>
         </div>
       </div>
@@ -211,17 +203,16 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
               />
             </div>
 
-            {/* 3 Strategy Comparison Cards */}
+            {/* 3 Plain-English Strategy Cards */}
             <div className="space-y-2.5 pt-1">
               <div className="rounded-lg border-2 border-atelier-gold bg-atelier-card px-3.5 py-2.5 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <div className="text-sm font-medium text-atelier-obsidian">
-                      Causal Uplift Policy
+                      Smart Causal Targeting
                     </div>
                     <div className="text-[11px] text-atelier-slate">
-                      {dataset.best_model_name} (Best OOF Qini{' '}
-                      {bestRow ? bestRow.qini.toFixed(4) : ''}) · AIPW evaluated
+                      {dataset.best_model_name} · Only offers that grow net profit
                     </div>
                   </div>
                   <div
@@ -238,10 +229,10 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <div className="text-sm font-medium text-atelier-obsidian">
-                      Standard Churn ML
+                      Standard Predictive ML
                     </div>
                     <div className="text-[11px] text-atelier-slate">
-                      Targets high-propensity baseline
+                      Targets frequent shoppers even without need
                     </div>
                   </div>
                   <div
@@ -261,7 +252,7 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
                       Send to Everyone (100%)
                     </div>
                     <div className="text-[11px] text-atelier-slate">
-                      Blanket promo without uplift filtering
+                      Blanket promotion without filtering
                     </div>
                   </div>
                   <div
@@ -278,15 +269,15 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
             {activeMultiArm && (
               <div className="border-t border-atelier-border pt-3 text-xs text-atelier-slate">
                 <div className="flex items-center justify-between font-medium uppercase tracking-[0.1em] text-atelier-obsidian">
-                  <span>Multi-Arm Knapsack</span>
+                  <span>Audience Offer Split</span>
                   <span className="tabular-nums text-atelier-gold-text">
                     {activeMultiArm.budget_pct}% Tier (~$
                     {Math.round(activeMultiArm.budget_cap_usd).toLocaleString()} Cap)
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px]">
-                  3-arm solver assigning Women&apos;s vs. Men&apos;s Email or Holdout at base cost
-                  (${dataset.default_offer_cost.toFixed(2)}).
+                  Picks Women&apos;s vs. Men&apos;s email or Holdout per person at base cost ($
+                  {dataset.default_offer_cost.toFixed(2)}).
                 </p>
                 <div className="mt-2 grid grid-cols-3 gap-2 text-center tabular-nums">
                   <div className="rounded border border-atelier-border bg-atelier-card p-1.5">
@@ -305,7 +296,7 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
                     <div className="font-semibold text-atelier-slate">
                       {activeMultiArm.holdout_no_email.toLocaleString()}
                     </div>
-                    <div className="text-[10px]">Holdout</div>
+                    <div className="text-[10px]">Skip</div>
                   </div>
                 </div>
               </div>
@@ -316,7 +307,7 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
               onClick={onJumpToBenchmarks}
               className="flex w-full cursor-pointer items-center justify-center gap-2 rounded bg-atelier-obsidian px-4 py-2.5 text-xs font-medium uppercase tracking-[0.16em] text-atelier-alabaster transition-colors hover:bg-atelier-charcoal"
             >
-              Inspect SQL Rules &amp; Model Proof
+              See Model Proof &amp; Targeting Rules
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           </div>

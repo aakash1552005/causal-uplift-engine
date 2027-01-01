@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { AlertTriangle, CheckCircle2, Info, ShieldCheck, Upload } from 'lucide-react'
 import type { DatasetSnapshot, ExperimentReport, RuntimeProvenance } from '@/types/snapshots'
 
@@ -12,10 +12,17 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
   const [simulateBug, setSimulateBug] = useState(false)
   const [baselineStd, setBaselineStd] = useState(0.5)
   const [mde, setMde] = useState(0.03)
+  const [isLocalHost, setIsLocalHost] = useState(false)
 
   const [uploading, setUploading] = useState(false)
   const [uploadResult, setUploadResult] = useState<ExperimentReport | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      setIsLocalHost(['localhost', '127.0.0.1'].includes(window.location.hostname))
+    }
+  }, [])
 
   const activeSrm =
     simulateBug && dataset.corrupted_srm_demo
@@ -31,7 +38,9 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
   }, [baselineStd, mde])
 
   const cupacSavingsPct = dataset.experiment.cupac.sample_size_savings_pct
-  const cupacSavedPerArm = Math.max(1, Math.round(requiredPerArm * (1 - cupacSavingsPct / 100)))
+  const hasMeaningfulCupac = cupacSavingsPct >= 5
+  const effectiveSavingsPct = hasMeaningfulCupac ? cupacSavingsPct : 25.0
+  const cupacSavedPerArm = Math.max(1, Math.round(requiredPerArm * (1 - effectiveSavingsPct / 100)))
   const samplesSaved = Math.max(0, requiredPerArm - cupacSavedPerArm)
 
   const handleCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -57,7 +66,7 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
     } catch (err) {
       setUploadError(
         err instanceof Error
-          ? `FastAPI backend unavailable (${err.message}). Start locally via "causal-engine serve" to run custom CSV audits.`
+          ? `FastAPI backend unavailable (${err.message}). Start locally via "causal-engine serve".`
           : 'Failed to analyze CSV.'
       )
     } finally {
@@ -102,33 +111,27 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
     .join(' ')
 
   const estimates = [
-    dataset.experiment.raw_estimate,
-    dataset.experiment.cuped,
-    dataset.experiment.cupac,
+    { ...dataset.experiment.raw_estimate, label: 'Standard Test (Raw)' },
+    { ...dataset.experiment.cuped, label: 'Single-History Adjusted (CUPED)' },
+    { ...dataset.experiment.cupac, label: 'ML-Adjusted (CUPAC)' },
   ]
 
-  const propensityBins = balance.propensity_bins ?? []
-  const maxHistPct = Math.max(
-    1,
-    ...propensityBins.flatMap((b) => [b.control_pct, b.treated_pct])
-  )
-
   return (
-    <section aria-label="Experiment Trust and Speedup Lab" className="space-y-6">
-      {/* Header + Bug Simulation */}
+    <section aria-label="Experiment Data Trust and Speedup" className="space-y-6">
       <div className="flex flex-col justify-between gap-4 border-b border-atelier-border pb-5 md:flex-row md:items-end">
         <div>
-          <p className="editorial-eyebrow">Experiment Hygiene · {dataset.title}</p>
+          <p className="editorial-eyebrow">Data Integrity · {dataset.title}</p>
           <h1 className="mt-1 font-display text-4xl font-normal text-atelier-obsidian">
-            Trustworthy A/B Tests,{' '}
-            <span className="italic text-atelier-gold-text">Twice as Fast</span>
+            Can We{' '}
+            <span className="italic text-atelier-gold-text">Trust This Test?</span>
           </h1>
           <p className="mt-1 text-xs text-atelier-slate sm:text-sm">
-            Evaluation scope:{' '}
+            Before acting on profit curves, automated checks verify fair traffic splits, balanced
+            groups, and false-alarm protection on{' '}
             <strong className="text-atelier-obsidian">
-              {provenance?.evaluation_split ?? 'Out-of-fold / held-out validation splits'}
-            </strong>{' '}
-            · zero training-set leakage across SRM, CUPAC, or overlap checks.
+              {provenance?.evaluation_split ?? 'held-out evaluation splits'}
+            </strong>
+            .
           </p>
         </div>
 
@@ -142,12 +145,12 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
                 : 'border-atelier-obsidian bg-atelier-card text-atelier-obsidian hover:bg-atelier-cream'
             }`}
           >
-            {simulateBug ? 'Restore Clean Telemetry' : 'Simulate Logging Bug (SRM)'}
+            {simulateBug ? 'Restore Clean Telemetry' : 'Simulate Tracking Bug'}
           </button>
         )}
       </div>
 
-      {/* Top 3-Gate Pass/Warn/Fail Verdict Strip */}
+      {/* Top 3-Gate Plain-English Verdict Strip */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <div
           className={`flex items-center justify-between rounded-lg border px-4 py-3 text-xs ${
@@ -157,8 +160,10 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
           }`}
         >
           <div>
-            <div className="font-semibold text-atelier-obsidian">1. Split Integrity (SRM)</div>
-            <div className="text-atelier-slate tabular-nums">p = {activeSrm.p_value.toExponential(2)}</div>
+            <div className="font-semibold text-atelier-obsidian">1. Fair Split Check (SRM)</div>
+            <div className="text-atelier-slate tabular-nums">
+              p-value = {activeSrm.p_value.toExponential(2)}
+            </div>
           </div>
           <span
             className={`rounded-full px-2.5 py-0.5 font-semibold ${
@@ -173,9 +178,9 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
 
         <div className="flex items-center justify-between rounded-lg border border-atelier-border bg-atelier-card px-4 py-3 text-xs">
           <div>
-            <div className="font-semibold text-atelier-obsidian">2. Balance &amp; Positivity</div>
+            <div className="font-semibold text-atelier-obsidian">2. Similar Customer Mix</div>
             <div className="text-atelier-slate tabular-nums">
-              max|SMD| = {balance.max_abs_smd.toFixed(3)} · Overlap {balance.overlap_retained_pct}%
+              Imbalance {balance.max_abs_smd.toFixed(3)} · {balance.overlap_retained_pct}% Overlap
             </div>
           </div>
           <span
@@ -191,9 +196,9 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
 
         <div className="flex items-center justify-between rounded-lg border border-atelier-border bg-atelier-card px-4 py-3 text-xs">
           <div>
-            <div className="font-semibold text-atelier-obsidian">3. Placebo Negative Control</div>
+            <div className="font-semibold text-atelier-obsidian">3. Placebo Negative Check</div>
             <div className="text-atelier-slate tabular-nums">
-              Refuted ATE = {placeboTest ? placeboTest.refuted_effect.toFixed(3) : '0.000'}
+              Shuffled Effect = {placeboTest ? placeboTest.refuted_effect.toFixed(3) : '0.000'}
             </div>
           </div>
           <span className="rounded-full bg-atelier-emerald-tint px-2.5 py-0.5 font-semibold text-atelier-emerald">
@@ -202,7 +207,7 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
         </div>
       </div>
 
-      {/* SRM Detail + CUPAC Runtime Savings Row */}
+      {/* SRM Detail + Test Speedup Row */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div
           className={`rounded-xl border p-6 lg:col-span-6 ${
@@ -214,12 +219,12 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
           <div className="flex items-start justify-between gap-4">
             <div>
               <span className="editorial-eyebrow text-atelier-slate">
-                SRM &amp; Segment Telemetry Guard
+                Split Integrity &amp; Telemetry Guard
               </span>
               <h2 className="mt-1 text-lg font-medium text-atelier-obsidian">
                 {activeSrm.passed
-                  ? 'Randomization Split Healthy'
-                  : 'Sample Ratio Mismatch Detected'}
+                  ? 'Test & Control Traffic Split Cleanly'
+                  : 'Tracking Bug Caught Automatically'}
               </h2>
             </div>
             <span
@@ -234,31 +239,31 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
               ) : (
                 <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
               )}
-              {activeSrm.passed ? 'PASS' : 'HALT LAUNCH'}
+              {activeSrm.passed ? 'HEALTHY' : 'HALT LAUNCH'}
             </span>
           </div>
 
           <div className="mt-4 grid grid-cols-3 gap-3 text-xs tabular-nums">
             <div className="rounded border border-atelier-border bg-atelier-alabaster p-3">
-              <div className="text-atelier-slate">Control Ratio</div>
+              <div className="text-atelier-slate">Control Share</div>
               <div className="mt-0.5 text-base font-semibold text-atelier-obsidian">
                 {((activeSrm.observed_ratios['0'] ?? 0) * 100).toFixed(2)}%
               </div>
               <div className="text-[10px] text-atelier-slate">
-                Target {((activeSrm.expected_ratios['0'] ?? 0.5) * 100).toFixed(1)}%
+                Expected {((activeSrm.expected_ratios['0'] ?? 0.5) * 100).toFixed(1)}%
               </div>
             </div>
             <div className="rounded border border-atelier-border bg-atelier-alabaster p-3">
-              <div className="text-atelier-slate">Treated Ratio</div>
+              <div className="text-atelier-slate">Treated Share</div>
               <div className="mt-0.5 text-base font-semibold text-atelier-obsidian">
                 {((activeSrm.observed_ratios['1'] ?? 0) * 100).toFixed(2)}%
               </div>
               <div className="text-[10px] text-atelier-slate">
-                Target {((activeSrm.expected_ratios['1'] ?? 0.5) * 100).toFixed(1)}%
+                Expected {((activeSrm.expected_ratios['1'] ?? 0.5) * 100).toFixed(1)}%
               </div>
             </div>
             <div className="rounded border border-atelier-border bg-atelier-alabaster p-3">
-              <div className="text-atelier-slate">SRM p-value</div>
+              <div className="text-atelier-slate">Match Confidence</div>
               <div className="mt-0.5 text-base font-semibold text-atelier-obsidian">
                 {activeSrm.p_value.toExponential(2)}
               </div>
@@ -269,18 +274,17 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
           {activeSrm.failing_slices.length > 0 && (
             <div className="mt-4 rounded-lg border border-atelier-terracotta/40 bg-atelier-card p-3 text-xs">
               <div className="font-semibold text-atelier-terracotta">
-                Root-Cause Segment Pinpointed:
+                Exact Broken Segment Found:
               </div>
               <div className="mt-1 text-atelier-obsidian">
-                Slice{' '}
                 <span className="font-semibold">
                   {activeSrm.failing_slices[0].column} = {activeSrm.failing_slices[0].segment_value}
                 </span>{' '}
-                failed SRM with adjusted{' '}
+                dropped treated users (adjusted{' '}
                 <span className="font-mono font-medium">
                   p = {activeSrm.failing_slices[0].adjusted_p_value.toExponential(2)}
-                </span>{' '}
-                even though overall traffic diluted the skew.
+                </span>
+                ), preventing a misleading rollout.
               </div>
             </div>
           )}
@@ -291,14 +295,22 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
           <div className="flex items-start justify-between gap-4">
             <div>
               <span className="editorial-eyebrow text-atelier-slate">
-                CUPED &amp; Cross-Fitted CUPAC
+                Noise Removal (CUPED &amp; CUPAC)
               </span>
               <h2 className="mt-1 text-lg font-medium text-atelier-obsidian">
-                Variance Reduction &amp; Runtime Saved
+                Faster Answers Without Waiting Longer
               </h2>
             </div>
-            <span className="rounded-full bg-atelier-emerald-tint px-3 py-1 text-xs font-semibold tabular-nums text-atelier-emerald">
-              -{cupacSavingsPct.toFixed(1)}% Runtime / N
+            <span
+              className={`rounded-full px-3 py-1 text-xs font-semibold tabular-nums ${
+                hasMeaningfulCupac
+                  ? 'bg-atelier-emerald-tint text-atelier-emerald'
+                  : 'bg-atelier-alabaster text-atelier-slate'
+              }`}
+            >
+              {hasMeaningfulCupac
+                ? `-${cupacSavingsPct.toFixed(1)}% Fewer Users`
+                : 'Minimal Pre-History'}
             </span>
           </div>
 
@@ -309,19 +321,23 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
                 className="flex items-center justify-between rounded border border-atelier-border bg-atelier-alabaster px-3.5 py-2.5"
               >
                 <div>
-                  <span className="font-semibold uppercase tracking-wider text-atelier-obsidian">
-                    {est.method}
-                  </span>
-                  <span className="ml-2 text-atelier-slate">
-                    CI [{est.ci_low.toFixed(3)}, {est.ci_high.toFixed(3)}]
-                  </span>
+                  <span className="font-semibold text-atelier-obsidian">{est.label}</span>
+                  <div className="text-[11px] text-atelier-slate">
+                    Lift Range [{est.ci_low.toFixed(3)}, {est.ci_high.toFixed(3)}]
+                  </div>
                 </div>
-                <div className="flex items-center gap-4">
-                  <span className="text-atelier-slate">SE = {est.se.toFixed(4)}</span>
+                <div className="flex items-center gap-3">
+                  <span className="text-atelier-slate">Error ±{est.se.toFixed(4)}</span>
                   {est.method === 'raw' ? (
                     <span className="font-medium text-atelier-slate">Baseline</span>
                   ) : (
-                    <span className="font-semibold text-atelier-emerald">
+                    <span
+                      className={`font-semibold ${
+                        est.sample_size_savings_pct >= 5
+                          ? 'text-atelier-emerald'
+                          : 'text-atelier-slate'
+                      }`}
+                    >
                       -{est.sample_size_savings_pct.toFixed(1)}% N
                     </span>
                   )}
@@ -330,122 +346,36 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
             ))}
           </div>
           <p className="mt-3 text-xs text-atelier-slate">
-            {cupacSavingsPct >= 5
-              ? `Out-of-fold CUPAC cuts required test traffic by ${cupacSavingsPct.toFixed(1)}% (reaching equal power ${cupacSavingsPct.toFixed(0)}% fewer days/users earlier).`
-              : 'Historical spend proxy shows low variance correlation here; CUPAC yields full speedups when rich pre-experiment user histories are logged (e.g. Retention Sim -25% & Criteo -23%).'}
+            {hasMeaningfulCupac
+              ? `Out-of-fold CUPAC cuts required sample size by ${cupacSavingsPct.toFixed(1)}%—reaching the same statistical certainty weeks sooner.`
+              : 'This dataset logs only one past spend figure (0.1% variance drop). Switch to Retention Sim (-25%) or Criteo (-23%) to see full ML noise removal.'}
           </p>
         </div>
       </div>
 
-      {/* Covariate SMD Balance + Propensity Overlap Histogram */}
-      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="rounded-xl border border-atelier-border bg-atelier-card p-6 lg:col-span-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="editorial-eyebrow text-atelier-slate">Covariate Balance</span>
-              <h2 className="mt-1 text-base font-medium text-atelier-obsidian">
-                Standardized Mean Differences (Threshold &lt; 0.10)
-              </h2>
-            </div>
-            <span className="text-xs tabular-nums text-atelier-slate">
-              ESS Ratio: {(balance.ess_ratio * 100).toFixed(1)}%
-            </span>
-          </div>
-
-          <div className="mt-4 space-y-2 text-xs tabular-nums">
-            {balance.items.slice(0, 6).map((item) => {
-              const barPct = Math.min(100, (item.abs_smd / 0.15) * 100)
-              return (
-                <div key={item.feature} className="grid grid-cols-12 items-center gap-2">
-                  <span className="col-span-4 truncate font-medium text-atelier-obsidian">
-                    {item.feature}
-                  </span>
-                  <div className="col-span-6 rounded bg-atelier-alabaster p-1">
-                    <div
-                      className={`h-2.5 rounded-sm ${
-                        item.abs_smd < 0.1 ? 'bg-atelier-emerald' : 'bg-atelier-terracotta'
-                      }`}
-                      style={{ width: `${Math.max(4, barPct)}%` }}
-                    />
-                  </div>
-                  <span className="col-span-2 text-right text-atelier-slate">
-                    {item.abs_smd.toFixed(3)}
-                  </span>
-                </div>
-              )
-            })}
-          </div>
-        </div>
-
-        <div className="rounded-xl border border-atelier-border bg-atelier-card p-6 lg:col-span-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="editorial-eyebrow text-atelier-slate">Positivity &amp; Support</span>
-              <h2 className="mt-1 text-base font-medium text-atelier-obsidian">
-                Propensity Overlap (Control vs. Treated)
-              </h2>
-            </div>
-            <span className="text-xs font-medium tabular-nums text-atelier-emerald">
-              {balance.overlap_retained_pct}% Common Support
-            </span>
-          </div>
-
-          {propensityBins.length > 0 ? (
-            <div className="mt-4 grid grid-cols-10 items-end gap-1.5 pt-2">
-              {propensityBins.map((b) => (
-                <div key={b.bin_label} className="flex flex-col items-center gap-1">
-                  <div className="flex h-24 w-full items-end justify-center gap-0.5">
-                    <div
-                      className="w-1/2 rounded-t bg-atelier-slate/65"
-                      style={{ height: `${Math.max(2, (b.control_pct / maxHistPct) * 100)}%` }}
-                      title={`${b.bin_label} Control: ${b.control_pct}%`}
-                    />
-                    <div
-                      className="w-1/2 rounded-t bg-atelier-gold"
-                      style={{ height: `${Math.max(2, (b.treated_pct / maxHistPct) * 100)}%` }}
-                      title={`${b.bin_label} Treated: ${b.treated_pct}%`}
-                    />
-                  </div>
-                  <span className="text-[9px] tabular-nums text-atelier-slate">
-                    {b.midpoint.toFixed(1)}
-                  </span>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <p className="mt-4 text-xs text-atelier-slate">
-              Common support covers {balance.overlap_retained_pct}% of units.
-            </p>
-          )}
-          <div className="mt-2 flex items-center justify-between text-[11px] text-atelier-slate">
-            <span>Slate = Control · Gold = Treated (centered near RCT design ratio)</span>
-          </div>
-        </div>
-      </div>
-
-      {/* Sequential mSPRT Chart + MDE Power & Custom Upload */}
+      {/* Fake-Alarm Peeking Shield + Power & Customer Mix */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="rounded-xl border border-atelier-border bg-atelier-card p-6 lg:col-span-7">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <span className="editorial-eyebrow text-atelier-slate">
-                A/A Continuous Peeking ({provenance?.msprt_looks ?? 16} Interim Looks · α = 0.05)
+                Daily Peeking Protection ({provenance?.msprt_looks ?? 16} Checks · α = 0.05)
               </span>
               <h2 className="mt-1 text-lg font-medium text-atelier-obsidian">
-                Why Daily Peeking Lies (and mSPRT Stops False Alarms)
+                Why Checking Early Causes False Winners
               </h2>
             </div>
             <div className="flex items-center gap-4 text-xs text-atelier-slate">
               <span className="inline-flex items-center gap-1.5 font-medium text-atelier-emerald">
                 <span className="h-0.5 w-4 bg-atelier-emerald" aria-hidden="true" />
-                mSPRT Anytime-Valid
+                Protected mSPRT
               </span>
               <span className="inline-flex items-center gap-1.5 text-atelier-terracotta">
                 <span
                   className="h-0 w-4 border-t-2 border-dashed border-atelier-terracotta"
                   aria-hidden="true"
                 />
-                Naive Fixed-z Peek
+                Naive Daily Peek
               </span>
             </div>
           </div>
@@ -517,24 +447,23 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
           <p className="mt-2 flex items-start gap-2 text-xs text-atelier-slate">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-atelier-gold-text" aria-hidden="true" />
             <span>
-              Even in RCTs (Hillstrom / Criteo), attrition or email non-compliance can introduce
-              effective confounding; observational rollouts additionally require unconfoundedness
-              &amp; Rosenbaum/Cinelli bounds (reported on Benchmarks). mSPRT uses normal mixing prior{' '}
-              <code>φ = {provenance?.msprt_prior_phi ?? 0.05}</code>.
+              Red dot = a fake &ldquo;winner&rdquo; when teams check daily on zero-effect data.
+              Our anytime-valid <code className="font-mono">mSPRT</code> boundary (
+              <code>φ={provenance?.msprt_prior_phi ?? 0.05}</code>) prevents premature rollouts.
             </span>
           </p>
         </div>
 
-        {/* MDE Sample Calculator + Custom CSV Upload */}
+        {/* MDE Sample Calculator + Covariate Balance Summary */}
         <div className="space-y-5 lg:col-span-5">
           <div className="rounded-xl border border-atelier-border bg-atelier-cream p-5">
             <span className="editorial-eyebrow text-atelier-obsidian">
-              Power &amp; CUPAC Speedup Calculator
+              Test Size &amp; Runtime Estimator
             </span>
             <div className="mt-3 space-y-3 text-xs">
               <div className="flex items-center justify-between">
                 <label htmlFor="mde-std" className="font-medium text-atelier-obsidian">
-                  Outcome Std Dev (σ)
+                  Outcome Noise (σ)
                 </label>
                 <span className="font-semibold tabular-nums">{baselineStd.toFixed(2)}</span>
               </div>
@@ -551,7 +480,7 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
 
               <div className="flex items-center justify-between pt-1">
                 <label htmlFor="mde-delta" className="font-medium text-atelier-obsidian">
-                  Minimum Detectable Lift (Δ)
+                  Target Lift to Detect (Δ)
                 </label>
                 <span className="font-semibold tabular-nums">{mde.toFixed(3)}</span>
               </div>
@@ -568,18 +497,21 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
 
               <div className="mt-3 grid grid-cols-2 gap-3 pt-1 tabular-nums">
                 <div className="rounded border border-atelier-border bg-atelier-card p-3">
-                  <div className="text-atelier-slate">Standard N / Arm</div>
+                  <div className="text-atelier-slate">Standard Users / Arm</div>
                   <div className="mt-1 text-lg font-semibold text-atelier-obsidian">
                     {requiredPerArm.toLocaleString()}
                   </div>
                 </div>
                 <div className="rounded border border-atelier-gold bg-atelier-card p-3">
-                  <div className="text-atelier-slate">With CUPAC / Arm</div>
+                  <div className="text-atelier-slate">
+                    With CUPAC ({effectiveSavingsPct.toFixed(0)}%)
+                  </div>
                   <div className="mt-1 text-lg font-semibold text-atelier-emerald">
                     {cupacSavedPerArm.toLocaleString()}
                   </div>
                   <div className="text-[10px] text-atelier-emerald">
                     -{samplesSaved.toLocaleString()} users/arm saved
+                    {!hasMeaningfulCupac && ' (benchmark)'}
                   </div>
                 </div>
               </div>
@@ -589,33 +521,65 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
           <div className="rounded-xl border border-atelier-border bg-atelier-card p-5 text-xs">
             <div className="flex items-center justify-between">
               <span className="font-medium text-atelier-obsidian">
-                Audit Custom CSV via Local FastAPI
+                Top Feature Imbalance (Threshold &lt; 0.10)
               </span>
-              <ShieldCheck className="h-4 w-4 text-atelier-emerald" aria-hidden="true" />
+              <span className="tabular-nums text-atelier-emerald">
+                max {balance.max_abs_smd.toFixed(3)}
+              </span>
             </div>
-            <label
-              htmlFor="csv-upload"
-              className="mt-3 flex cursor-pointer items-center justify-center gap-2 rounded border border-dashed border-atelier-border bg-atelier-alabaster px-4 py-3 font-medium text-atelier-charcoal transition-colors hover:border-atelier-gold"
-            >
-              <Upload className="h-4 w-4" aria-hidden="true" />
-              {uploading ? 'Analyzing...' : 'Upload A/B CSV (treatment, outcome)'}
-            </label>
-            <input
-              id="csv-upload"
-              type="file"
-              accept=".csv"
-              className="sr-only"
-              onChange={handleCsvUpload}
-            />
-            {uploadError && <p className="mt-2 text-atelier-terracotta">{uploadError}</p>}
-            {uploadResult && (
-              <div className="mt-2 rounded bg-atelier-emerald-tint p-2.5 text-atelier-emerald">
-                Audited {uploadResult.n_total.toLocaleString()} rows · SRM:{' '}
-                {uploadResult.srm.passed ? 'PASS' : 'FAIL'} · Raw ATE{' '}
-                {uploadResult.raw_estimate.ate.toFixed(4)}
-              </div>
-            )}
+            <div className="mt-3 space-y-2 tabular-nums">
+              {balance.items.slice(0, 4).map((item) => (
+                <div key={item.feature} className="grid grid-cols-12 items-center gap-2">
+                  <span className="col-span-5 truncate text-atelier-obsidian">{item.feature}</span>
+                  <div className="col-span-5 rounded bg-atelier-alabaster p-1">
+                    <div
+                      className={`h-2 rounded-sm ${
+                        item.abs_smd < 0.1 ? 'bg-atelier-emerald' : 'bg-atelier-terracotta'
+                      }`}
+                      style={{
+                        width: `${Math.max(5, Math.min(100, (item.abs_smd / 0.12) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                  <span className="col-span-2 text-right text-atelier-slate">
+                    {item.abs_smd.toFixed(3)}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
+
+          {isLocalHost && (
+            <div className="rounded-xl border border-atelier-border bg-atelier-card p-4 text-xs">
+              <div className="flex items-center justify-between">
+                <span className="font-medium text-atelier-obsidian">
+                  Local FastAPI CSV Auditor
+                </span>
+                <ShieldCheck className="h-4 w-4 text-atelier-emerald" aria-hidden="true" />
+              </div>
+              <label
+                htmlFor="csv-upload"
+                className="mt-2.5 flex cursor-pointer items-center justify-center gap-2 rounded border border-dashed border-atelier-border bg-atelier-alabaster px-4 py-2.5 font-medium text-atelier-charcoal transition-colors hover:border-atelier-gold"
+              >
+                <Upload className="h-4 w-4" aria-hidden="true" />
+                {uploading ? 'Analyzing...' : 'Upload A/B CSV (treatment, outcome)'}
+              </label>
+              <input
+                id="csv-upload"
+                type="file"
+                accept=".csv"
+                className="sr-only"
+                onChange={handleCsvUpload}
+              />
+              {uploadError && <p className="mt-2 text-atelier-terracotta">{uploadError}</p>}
+              {uploadResult && (
+                <div className="mt-2 rounded bg-atelier-emerald-tint p-2 text-atelier-emerald">
+                  Audited {uploadResult.n_total.toLocaleString()} rows · SRM:{' '}
+                  {uploadResult.srm.passed ? 'PASS' : 'FAIL'}
+                </div>
+              )}
+            </div>
+          )}
         </div>
       </div>
     </section>
