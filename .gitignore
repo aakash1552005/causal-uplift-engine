@@ -18,6 +18,8 @@ dashboard/node_modules/
 dashboard/.next/
 dashboard/out/
 dashboard/.env*
+.vercel/
+dashboard/.vercel/
 *.tsbuildinfo
 
 # Evidence / Playwright artifacts

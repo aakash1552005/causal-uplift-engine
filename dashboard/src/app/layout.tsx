@@ -1,21 +1,12 @@
 import type { Metadata } from 'next'
-import { Cormorant_Garamond, Jost } from 'next/font/google'
+import '@fontsource/cormorant-garamond/400.css'
+import '@fontsource/cormorant-garamond/400-italic.css'
+import '@fontsource/cormorant-garamond/500.css'
+import '@fontsource/cormorant-garamond/600.css'
+import '@fontsource/jost/400.css'
+import '@fontsource/jost/500.css'
+import '@fontsource/jost/600.css'
 import './globals.css'
-
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  variable: '--font-cormorant',
-  weight: ['400', '500', '600', '700'],
-  style: ['normal', 'italic'],
-  display: 'swap',
-})
-
-const jost = Jost({
-  subsets: ['latin'],
-  variable: '--font-jost',
-  weight: ['300', '400', '500', '600'],
-  display: 'swap',
-})
 
 export const metadata: Metadata = {
   title: 'Causal Engine — Uplift & Experimentation Workbench',
@@ -25,7 +16,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${cormorant.variable} ${jost.variable}`}>
+    <html lang="en">
       <body className="min-h-screen bg-atelier-alabaster font-body text-atelier-obsidian antialiased selection:bg-atelier-gold selection:text-atelier-obsidian">
         {children}
       </body>

@@ -1,7 +1,7 @@
 # Causal Uplift & A/B Experimentation Engine
 
-> **Target only *the Persuadables*.**  
-> An end-to-end **Experimentation & Cost-Aware Causal Decision Engine** pairing trustworthy A/B statistics (`SRM`, `SMD Balance`, `CUPED`, cross-fitted `CUPAC`, always-valid `mSPRT`) with cross-fitted Causal ML (`S/T/X/DR-Learner`, `DML R-Learner`, honest `Causal Forest`), **Doubly-Robust Policy Evaluation (`ERUPT`)**, **Multi-Arm Knapsack Allocation**, **Refutation/Sensitivity Gates**, FastAPI, and an **Atelier Editorial** interactive Next.js workbench.
+> **Live Workbench:** [causal-uplift-engine.vercel.app](https://causal-uplift-engine.vercel.app) *(Zero cold start)*  
+> **Target only *the Persuadables*.** An end-to-end **Experimentation & Cost-Aware Causal Decision Engine** pairing trustworthy A/B statistics (`SRM`, `SMD Balance`, `CUPED`, cross-fitted `CUPAC`, always-valid `mSPRT`) with cross-fitted Causal ML (`S/T/X/DR-Learner`, `DML R-Learner`, honest `Causal Forest`), **Doubly-Robust Policy Evaluation (`ERUPT`)**, **Multi-Arm Knapsack Allocation**, **Refutation/Sensitivity Gates**, FastAPI, and an **Atelier Editorial** interactive Next.js workbench.
 
 ---
 
