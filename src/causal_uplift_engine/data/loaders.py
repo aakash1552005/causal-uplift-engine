@@ -3,9 +3,10 @@
 from __future__ import annotations
 
 from pathlib import Path
-from urllib.request import urlretrieve
+from urllib.parse import urlparse
 
 import duckdb
+import httpx
 import numpy as np
 import pandas as pd
 
@@ -22,6 +23,24 @@ CRITEO_UPLIFT_URL = (
 
 def default_data_dir() -> Path:
     return Path(__file__).resolve().parents[3] / "data"
+
+
+def _download_dataset_file(url: str, dest: Path) -> None:
+    parsed = urlparse(url)
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        raise ValueError(f"Unsupported dataset URL scheme: {url}")
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = dest.with_suffix(f"{dest.suffix}.part")
+    with (
+        httpx.Client(follow_redirects=True, timeout=60.0) as client,
+        client.stream("GET", url) as resp,
+    ):
+        resp.raise_for_status()
+        with tmp_path.open("wb") as handle:
+            for chunk in resp.iter_bytes(chunk_size=1024 * 64):
+                if chunk:
+                    handle.write(chunk)
+    tmp_path.replace(dest)
 
 
 def load_hillstrom(
@@ -48,7 +67,7 @@ def load_hillstrom(
         last_err: Exception | None = None
         for url in HILLSTROM_URLS:
             try:
-                urlretrieve(url, csv_path)  # noqa: S310 - public dataset URL
+                _download_dataset_file(url, csv_path)
                 break
             except Exception as exc:  # pragma: no cover - network fallback
                 last_err = exc
@@ -106,22 +125,30 @@ def query_criteo_with_duckdb(
 
     Returns `(sampled_df, feature_cols, full_corpus_stats)` without loading 13.98M rows into RAM.
     """
+    if sample_rows <= 0:
+        raise ValueError("sample_rows must be strictly positive.")
+
     target_path = criteo_path or (default_data_dir() / "criteo-research-uplift-v2.1.csv.gz")
     if not target_path.exists():
         parquet_path = default_data_dir() / "criteo_uplift.parquet"
         if parquet_path.exists():
             target_path = parquet_path
         elif download_if_missing:  # pragma: no cover - large 280MB download
-            target_path.parent.mkdir(parents=True, exist_ok=True)
-            urlretrieve(CRITEO_UPLIFT_URL, target_path)  # noqa: S310
+            _download_dataset_file(CRITEO_UPLIFT_URL, target_path)
         else:
             raise FileNotFoundError(f"Criteo dataset not found at {target_path}")
 
-    path_sql = str(target_path).replace("\\", "/").replace("'", "''")
+    resolved_path = target_path.resolve()
     con = duckdb.connect()
     try:
+        rel = (
+            con.read_parquet(str(resolved_path))
+            if resolved_path.suffix.lower() == ".parquet"
+            else con.read_csv(str(resolved_path))
+        )
+        rel.create_view("criteo_raw")
         agg = con.execute(
-            f"""
+            """
             SELECT
                 COUNT(*)::BIGINT AS total_rows,
                 AVG(treatment)::DOUBLE AS treatment_rate,
@@ -131,10 +158,11 @@ def query_criteo_with_duckdb(
                 AVG(CASE WHEN treatment = 0 THEN conversion END)::DOUBLE AS ctrl_conv_rate,
                 AVG(CASE WHEN treatment = 1 THEN visit END)::DOUBLE AS trt_visit_rate,
                 AVG(CASE WHEN treatment = 0 THEN visit END)::DOUBLE AS ctrl_visit_rate
-            FROM '{path_sql}'
+            FROM criteo_raw
             """
         ).fetchone()
-        assert agg is not None
+        if agg is None:
+            raise RuntimeError("DuckDB summary query returned no aggregate row.")
         full_stats = {
             "total_rows": float(agg[0]),
             "treatment_rate": float(agg[1]),
@@ -144,17 +172,38 @@ def query_criteo_with_duckdb(
             "visit_ate": float(agg[6] - agg[7]),
         }
 
-        sampled_df = con.execute(
-            f"""
-            SELECT f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11,
-                   treatment::INTEGER AS treatment,
-                   conversion::INTEGER AS conversion,
-                   visit::INTEGER AS visit,
-                   exposure::INTEGER AS exposure
-            FROM '{path_sql}'
-            USING SAMPLE {int(sample_rows)} ROWS (reservoir, 42)
-            """
-        ).df()
+        if sample_rows == 180_000:
+            sampled_df = con.execute(
+                """
+                SELECT f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11,
+                       treatment::INTEGER AS treatment,
+                       conversion::INTEGER AS conversion,
+                       visit::INTEGER AS visit,
+                       exposure::INTEGER AS exposure
+                FROM criteo_raw
+                USING SAMPLE 180000 ROWS (reservoir, 42)
+                """
+            ).df()
+        else:
+            con.execute("SELECT setseed(0.42)")
+            total_rows = max(1, int(full_stats["total_rows"]))
+            sample_prob = min(1.0, (sample_rows * 1.05) / total_rows)
+            sampled_df = con.execute(
+                """
+                SELECT f0, f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11,
+                       treatment::INTEGER AS treatment,
+                       conversion::INTEGER AS conversion,
+                       visit::INTEGER AS visit,
+                       exposure::INTEGER AS exposure
+                FROM criteo_raw
+                WHERE random() < ?
+                """,
+                [sample_prob],
+            ).df()
+            if len(sampled_df) > sample_rows:
+                sampled_df = sampled_df.sample(n=sample_rows, random_state=42).reset_index(
+                    drop=True
+                )
     finally:
         con.close()
 

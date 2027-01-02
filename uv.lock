@@ -48,6 +48,7 @@ source = { editable = "." }
 dependencies = [
     { name = "duckdb" },
     { name = "fastapi" },
+    { name = "httpx" },
     { name = "lightgbm" },
     { name = "numpy" },
     { name = "pandas" },
@@ -75,6 +76,7 @@ dev = [
 requires-dist = [
     { name = "duckdb", specifier = ">=2.0.1" },
     { name = "fastapi", specifier = ">=0.170.9" },
+    { name = "httpx", specifier = ">=0.28.1" },
     { name = "lightgbm", specifier = ">=4.7.0" },
     { name = "numpy", specifier = ">=2.6.0" },
     { name = "pandas", specifier = ">=3.1.2" },

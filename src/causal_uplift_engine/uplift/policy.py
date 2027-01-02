@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass
+from string import Template
 
 import numpy as np
 import pandas as pd
@@ -203,14 +205,45 @@ def distill_policy_tree(
     positive_clauses: list[str] = []
     rule_lines: list[str] = []
 
-    def _walk(node_id: int, preds: list[str]) -> None:
+    def _safe_sql_col(name: str) -> str:
+        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", name):
+            return name
+        escaped = name.replace('"', '""')
+        return f'"{escaped}"'
+
+    def _simplify_preds(preds: list[tuple[str, str, float]]) -> list[str]:
+        bounds: dict[str, list[float | None]] = {}
+        order: list[str] = []
+        for feat, op, thresh in preds:
+            if feat not in bounds:
+                bounds[feat] = [None, None]
+                order.append(feat)
+            if op == "<=":
+                cur_hi = bounds[feat][1]
+                bounds[feat][1] = thresh if cur_hi is None else min(cur_hi, thresh)
+            else:
+                cur_lo = bounds[feat][0]
+                bounds[feat][0] = thresh if cur_lo is None else max(cur_lo, thresh)
+
+        cleaned: list[str] = []
+        for feat in order:
+            safe_feat = _safe_sql_col(feat)
+            lo, hi = bounds[feat]
+            if lo is not None:
+                cleaned.append(f"{safe_feat} > {lo:.2f}")
+            if hi is not None:
+                cleaned.append(f"{safe_feat} <= {hi:.2f}")
+        return cleaned
+
+    def _walk(node_id: int, preds: list[tuple[str, str, float]]) -> None:
         left = int(t_obj.children_left[node_id])
         right = int(t_obj.children_right[node_id])
         if left == -1 and right == -1:
             leaf_val = float(t_obj.value[node_id, 0, 0])
             n_node = int(t_obj.n_node_samples[node_id])
-            if leaf_val > 0.0 and preds:
-                clause = " AND ".join(preds)
+            simplified = _simplify_preds(preds)
+            if leaf_val > 0.0 and simplified:
+                clause = " AND ".join(simplified)
                 positive_clauses.append(f"({clause})")
                 rule_lines.append(
                     f"TREAT IF {clause}  [avg net lift: +${leaf_val:.2f}/user, n={n_node}]"
@@ -218,8 +251,8 @@ def distill_policy_tree(
             return
         feat = feat_names[int(t_obj.feature[node_id])]
         thresh = float(t_obj.threshold[node_id])
-        _walk(left, [*preds, f"{feat} <= {thresh:.2f}"])
-        _walk(right, [*preds, f"{feat} > {thresh:.2f}"])
+        _walk(left, [*preds, (feat, "<=", thresh)])
+        _walk(right, [*preds, (feat, ">", thresh)])
 
     _walk(0, [])
     sql_expr = (
@@ -233,10 +266,10 @@ def distill_policy_tree(
     cap_val = (
         budget_cap if budget_cap is not None else round(0.35 * len(x) * max(0.01, unit_cost), 2)
     )
-    production_sql = (
+    sql_template = Template(
         "-- Dialect: PostgreSQL / DuckDB / BigQuery (ANSI SQL)\n"
-        f"-- Params : split='val', unit_cost={unit_cost:.2f} USD, "
-        f"budget_cap={cap_val:.2f} USD, eps=0.02\n"
+        "-- Params : split='val', unit_cost=$unit_cost USD, "
+        "budget_cap=$cap_val USD, eps=0.02\n"
         "WITH deduped_units AS (\n"
         "  SELECT *,\n"
         "    ROW_NUMBER() OVER (\n"
@@ -259,8 +292,8 @@ def distill_policy_tree(
         "  WHERE rn = 1\n"
         "    AND eligible_flag = 1\n"
         "    AND opt_out_flag = 0\n"
-        f"    AND tau_hat > {unit_cost:.2f}  /* Hard-block Sleeping Dogs & negative ROI */\n"
-        f"    AND ({sql_expr})\n"
+        "    AND tau_hat > $unit_cost  /* Hard-block Sleeping Dogs & negative ROI */\n"
+        "    AND ($sql_expr)\n"
         "),\n"
         "ranked_spend AS (\n"
         "  SELECT *,\n"
@@ -272,8 +305,13 @@ def distill_policy_tree(
         ")\n"
         "SELECT unit_id, tau_hat, expected_net_value, net_roi_ratio, cumulative_spend\n"
         "FROM ranked_spend\n"
-        f"WHERE cumulative_spend <= {cap_val:.2f}\n"
+        "WHERE cumulative_spend <= $cap_val\n"
         "ORDER BY expected_net_value DESC, unit_id ASC;"
+    )
+    production_sql = sql_template.substitute(
+        unit_cost=f"{unit_cost:.2f}",
+        cap_val=f"{cap_val:.2f}",
+        sql_expr=sql_expr,
     )
 
     return PolicyRuleSummary(

@@ -65,6 +65,21 @@ def test_fastapi_endpoints_and_csv_upload() -> None:
     assert up.status_code == 200
     assert up.json()["srm"]["passed"] is True
 
+    # Security / validation boundary checks on CSV upload
+    bad_arm = df.assign(treatment=2).to_csv(index=False).encode("utf-8")
+    res_bad_arm = client.post(
+        "/api/v1/experiment/analyze",
+        files={"file": ("bad_arm.csv", bad_arm, "text/csv")},
+        data={"outcome_col": "revenue", "treatment_col": "treatment"},
+    )
+    assert res_bad_arm.status_code == 400
+
+    res_bad_csv = client.post(
+        "/api/v1/experiment/analyze",
+        files={"file": ("bad.bin", b"\xff\xfe\x00\x01", "text/csv")},
+    )
+    assert res_bad_csv.status_code == 400
+
 
 def test_aa_peeking_trajectory_varies_by_dataset() -> None:
     df_a = generate_causal_dataset(n=1000, seed=11)

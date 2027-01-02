@@ -121,18 +121,35 @@ def create_app(*, preload_snapshots: dict[str, Any] | None = None) -> FastAPI:
         treatment_col: Annotated[str, Form()] = "treatment",
         pre_outcome_col: Annotated[str | None, Form()] = None,
     ) -> ExperimentReport:
-        content = await file.read()
-        if len(content) > 25 * 1024 * 1024:
-            raise HTTPException(status_code=413, detail="CSV file exceeds 25MB upload limit.")
+        max_bytes = 25 * 1024 * 1024
+        chunks: list[bytes] = []
+        total_read = 0
+        while True:
+            chunk = await file.read(1024 * 1024)
+            if not chunk:
+                break
+            total_read += len(chunk)
+            if total_read > max_bytes:
+                raise HTTPException(status_code=413, detail="CSV file exceeds 25MB upload limit.")
+            chunks.append(chunk)
+        content = b"".join(chunks)
         try:
             df = pd.read_csv(io.BytesIO(content))
         except Exception as exc:
-            raise HTTPException(status_code=400, detail=f"Invalid CSV payload: {exc}") from exc
+            raise HTTPException(
+                status_code=400, detail="Invalid or malformed CSV payload."
+            ) from exc
 
-        if outcome_col not in df.columns or treatment_col not in df.columns:
+        if df.empty or outcome_col not in df.columns or treatment_col not in df.columns:
             raise HTTPException(
                 status_code=400,
-                detail=f"CSV must contain '{treatment_col}' and '{outcome_col}' columns.",
+                detail=f"CSV must contain non-empty '{treatment_col}' and '{outcome_col}' columns.",
+            )
+        treatment_vals = set(pd.to_numeric(df[treatment_col], errors="coerce").dropna().unique())
+        if not treatment_vals or not treatment_vals.issubset({0, 1}) or len(treatment_vals) < 2:
+            raise HTTPException(
+                status_code=400,
+                detail=f"Column '{treatment_col}' must contain both binary arms (0 and 1).",
             )
         numeric_features = [
             col

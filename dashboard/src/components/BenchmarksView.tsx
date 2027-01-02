@@ -11,9 +11,15 @@ import { formatDeltaDollars, formatSignedDollars } from '@/lib/format'
 
 interface BenchmarksViewProps {
   dataset: DatasetSnapshot
+  allDatasets?: DatasetSnapshot[]
+  onSelectDataset?: (datasetId: string) => void
 }
 
-export function BenchmarksView({ dataset }: BenchmarksViewProps) {
+export function BenchmarksView({
+  dataset,
+  allDatasets = [],
+  onSelectDataset,
+}: BenchmarksViewProps) {
   const [copiedSql, setCopiedSql] = useState(false)
   const [showFullSql, setShowFullSql] = useState(false)
   const [showCorrMatrix, setShowCorrMatrix] = useState(false)
@@ -53,10 +59,13 @@ export function BenchmarksView({ dataset }: BenchmarksViewProps) {
   const agreementSummary = useMemo(() => {
     const bestRow = rankAgreement.find((r) => r.model_name === dataset.best_model_name)
     if (!bestRow) return null
-    const drPeer = bestRow.peers['DR-Learner'] ?? bestRow.peers['DML (R-Learner)']
+    const causalPeerName = (['DR-Learner', 'DML (R-Learner)', 'X-Learner', 'Causal Forest'] as const).find(
+      (name) => name !== dataset.best_model_name && bestRow.peers[name]
+    )
+    const peer = causalPeerName ? bestRow.peers[causalPeerName] : undefined
     const churnPeer = bestRow.peers['Churn ML Baseline']
-    if (!drPeer || !churnPeer) return null
-    return `Causal models strongly agree (${(drPeer.spearman * 100).toFixed(0)}% rank correlation), while Standard Predictive ML only agrees ${(churnPeer.top35_overlap_pct).toFixed(0)}% on the top 35% audience.`
+    if (!peer || !churnPeer) return null
+    return `${dataset.best_model_name} & ${causalPeerName} agree strongly (${(peer.spearman * 100).toFixed(0)}% Spearman rank correlation), vs. only ${(churnPeer.spearman * 100).toFixed(0)}% correlation with Standard Predictive ML.`
   }, [rankAgreement, dataset.best_model_name])
 
   return (
@@ -439,6 +448,119 @@ export function BenchmarksView({ dataset }: BenchmarksViewProps) {
           </div>
         </div>
       </div>
+
+      {/* Real Cross-Dataset Comparison Matrix */}
+      {allDatasets.length > 1 && (
+        <div className="overflow-hidden rounded-xl border border-atelier-border bg-atelier-card">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-atelier-border px-6 py-4">
+            <div>
+              <span className="editorial-eyebrow text-atelier-slate">
+                Cross-Track Synthesis
+              </span>
+              <h2 className="mt-0.5 font-body text-base font-medium text-atelier-obsidian">
+                All 3 Benchmark Tracks Compared Side by Side
+              </h2>
+            </div>
+            <span className="text-xs text-atelier-slate">
+              Click any track row to load it across the workbench
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-left text-xs tabular-nums">
+              <thead className="bg-atelier-alabaster text-atelier-slate">
+                <tr className="border-b border-atelier-border">
+                  <th className="px-6 py-3 font-medium uppercase tracking-wider">Dataset Track</th>
+                  <th className="px-4 py-3 text-right font-medium uppercase tracking-wider">
+                    Audited Rows
+                  </th>
+                  <th className="px-4 py-3 text-right font-medium uppercase tracking-wider">
+                    SRM Gate
+                  </th>
+                  <th className="px-4 py-3 text-right font-medium uppercase tracking-wider">
+                    CUPAC N Saved
+                  </th>
+                  <th className="px-4 py-3 font-medium uppercase tracking-wider">
+                    Winning Learner
+                  </th>
+                  <th className="px-4 py-3 text-right font-medium uppercase tracking-wider">
+                    Peak Causal Net
+                  </th>
+                  <th className="px-6 py-3 text-right font-medium uppercase tracking-wider">
+                    Churn ML at Peak
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {allDatasets.map((ds) => {
+                  const isActive = ds.dataset_id === dataset.dataset_id
+                  const bestRow = ds.models.find((m) => m.model_name === ds.best_model_name)
+                  const peakPt = ds.budget_grid.reduce(
+                    (best, curr) => (curr.causal_net_profit > best.causal_net_profit ? curr : best),
+                    ds.budget_grid[0]
+                  )
+                  const deltaVsChurn = peakPt
+                    ? peakPt.causal_net_profit - peakPt.churn_ml_net_profit
+                    : 0
+                  return (
+                    <tr
+                      key={ds.dataset_id}
+                      onClick={() => onSelectDataset?.(ds.dataset_id)}
+                      className={`border-b border-atelier-border/70 transition-colors ${
+                        onSelectDataset ? 'cursor-pointer hover:bg-atelier-cream/50' : ''
+                      } ${isActive ? 'bg-atelier-cream/70 font-medium' : ''}`}
+                    >
+                      <td className="px-6 py-3 text-atelier-obsidian">
+                        <div className="flex items-center gap-2">
+                          <span>{ds.title}</span>
+                          {isActive && (
+                            <span className="rounded bg-atelier-obsidian px-1.5 py-0.5 text-[10px] uppercase tracking-wider text-atelier-alabaster">
+                              Active
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="px-4 py-3 text-right text-atelier-obsidian">
+                        {ds.total_corpus_rows.toLocaleString()}
+                      </td>
+                      <td className="px-4 py-3 text-right">
+                        <span className="rounded-full bg-atelier-emerald-tint px-2 py-0.5 text-[11px] font-semibold text-atelier-emerald">
+                          {ds.experiment.srm.passed ? 'PASS' : 'FAIL'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right text-atelier-obsidian">
+                        -{ds.experiment.cupac.sample_size_savings_pct.toFixed(1)}%
+                      </td>
+                      <td className="px-4 py-3 text-atelier-obsidian">
+                        {ds.best_model_name}{' '}
+                        <span className="text-atelier-slate">
+                          ({bestRow ? bestRow.qini.toFixed(4) : '—'})
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-right font-semibold text-atelier-emerald">
+                        {peakPt
+                          ? `${formatSignedDollars(peakPt.causal_net_profit)} @ ${peakPt.budget_pct}%`
+                          : '—'}
+                      </td>
+                      <td className="px-6 py-3 text-right text-atelier-slate">
+                        {peakPt ? (
+                          <span>
+                            {formatSignedDollars(peakPt.churn_ml_net_profit)}{' '}
+                            <span className="text-atelier-emerald">
+                              ({formatDeltaDollars(deltaVsChurn)})
+                            </span>
+                          </span>
+                        ) : (
+                          '—'
+                        )}
+                      </td>
+                    </tr>
+                  )
+                })}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
     </section>
   )
 }

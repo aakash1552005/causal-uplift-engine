@@ -74,7 +74,7 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
     synthetic:
       'Controlled simulation: 12,000 customers with known true outcomes, separating loyal buyers from customers who cancel if bugged.',
     criteo:
-      'Real ad benchmark: 13.98 million ad sessions processed out-of-core via DuckDB (180,000 sample) to test precision at massive scale.',
+      'Real ad benchmark: 13.98M ad sessions processed out-of-core via DuckDB (180k sample; $12.00 incremental visit value, $0.14 ad cost).',
   }
 
   const quadrantCards = [
@@ -308,13 +308,18 @@ export function OverviewStudio({ dataset, onJumpToBenchmarks }: OverviewStudioPr
                   </span>
                 </div>
                 <p className="mt-0.5 text-[11px]">
-                  Picks Women&apos;s vs. Men&apos;s email or Holdout per person at $
-                  {dataset.default_offer_cost.toFixed(2)} base cost
+                  3-arm knapsack at ${dataset.default_offer_cost.toFixed(2)} base ($
+                  {(dataset.default_offer_cost * 0.9).toFixed(2)} Men&apos;s / $
+                  {(dataset.default_offer_cost * 1.1).toFixed(2)} Women&apos;s)
                   {Math.abs(offerCost - dataset.default_offer_cost) > 1e-6
-                    ? ` (cost slider at $${offerCost.toFixed(2)}).`
+                    ? ' — reset cost slider to re-sync.'
                     : '.'}
                 </p>
-                <div className="mt-2 grid grid-cols-3 gap-2 text-center tabular-nums">
+                <div
+                  className={`mt-2 grid grid-cols-3 gap-2 text-center tabular-nums transition-opacity ${
+                    Math.abs(offerCost - dataset.default_offer_cost) > 1e-6 ? 'opacity-60' : ''
+                  }`}
+                >
                   <div className="rounded border border-atelier-border bg-atelier-card p-1.5">
                     <div className="font-semibold text-atelier-obsidian">
                       {activeMultiArm.assigned_womens_email.toLocaleString()}

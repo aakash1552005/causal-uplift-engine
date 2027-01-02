@@ -147,6 +147,12 @@ def test_erupt_budget_grid_knapsack_and_sql_policy_tree() -> None:
     assert "ORDER BY expected_net_value DESC, unit_id ASC" in tree_summary.production_sql
     assert len(tree_summary.rule_lines) >= 1
     assert tree_summary.sleeping_dogs_blocked >= 0
+    # Verify no duplicate same-direction feature bounds appear on any rule line
+    for rule in tree_summary.rule_lines:
+        le_feats = [tok.split()[0] for tok in rule.split(" AND ") if "<=" in tok]
+        gt_feats = [tok.split()[0] for tok in rule.split(" AND ") if " > " in tok]
+        assert len(le_feats) == len(set(le_feats))
+        assert len(gt_feats) == len(set(gt_feats))
 
 
 def test_decile_calibration_refutation_suite_and_benchmark_harness() -> None:

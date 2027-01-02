@@ -45,8 +45,8 @@
         "balance": {
           "balanced": true,
           "max_abs_smd": 0.0071,
-          "mean_abs_smd": 0.0049,
-          "ess_ratio": 1.0,
+          "mean_abs_smd": 0.0034,
+          "ess_ratio": 0.9999,
           "overlap_retained_pct": 100.0,
           "items": [
             {
@@ -78,6 +78,20 @@
               "abs_smd": 0.006
             },
             {
+              "feature": "channel_multi",
+              "mean_control": 0.1223,
+              "mean_treated": 0.1208,
+              "smd": -0.0047,
+              "abs_smd": 0.0047
+            },
+            {
+              "feature": "channel_web",
+              "mean_control": 0.4399,
+              "mean_treated": 0.4414,
+              "smd": 0.0029,
+              "abs_smd": 0.0029
+            },
+            {
               "feature": "history_log",
               "mean_control": 5.0048,
               "mean_treated": 5.0076,
@@ -90,6 +104,27 @@
               "mean_treated": 0.5024,
               "smd": 0.0008,
               "abs_smd": 0.0008
+            },
+            {
+              "feature": "channel_phone",
+              "mean_control": 0.4378,
+              "mean_treated": 0.4379,
+              "smd": 0.0002,
+              "abs_smd": 0.0002
+            },
+            {
+              "feature": "zip_urban",
+              "mean_control": 0.4009,
+              "mean_treated": 0.401,
+              "smd": 0.0001,
+              "abs_smd": 0.0001
+            },
+            {
+              "feature": "zip_suburban",
+              "mean_control": 0.0,
+              "mean_treated": 0.0,
+              "smd": 0.0,
+              "abs_smd": 0.0
             }
           ],
           "propensity_bins": [
@@ -181,14 +216,14 @@
         },
         "cupac": {
           "method": "cupac",
-          "ate": 0.255954,
-          "se": 0.041617,
-          "ci_low": 0.174383,
-          "ci_high": 0.337524,
-          "p_value": 7.794213146096552e-10,
+          "ate": 0.256367,
+          "se": 0.041619,
+          "ci_low": 0.174794,
+          "ci_high": 0.337939,
+          "p_value": 7.330604805925092e-10,
           "raw_se": 0.041628,
-          "variance_reduction_pct": 0.05,
-          "sample_size_savings_pct": 0.05,
+          "variance_reduction_pct": 0.04,
+          "sample_size_savings_pct": 0.04,
           "significant": true
         },
         "sequential": {
@@ -205,7 +240,7 @@
           "ci_high": 0.40556,
           "significant": true
         },
-        "recommended_daily_days_saved_pct": 0.05
+        "recommended_daily_days_saved_pct": 0.04
       },
       "corrupted_srm_demo": {
         "corrupted_slice_col": "channel",
@@ -888,10 +923,10 @@
       },
       "policy_rules": {
         "dialect": "PostgreSQL / DuckDB / BigQuery (ANSI SQL)",
-        "sql_where_clause": "(history <= 542.64 AND newbie > 0.50 AND history <= 54.13) OR\n      (history > 542.64 AND channel_phone <= 0.50 AND recency <= 3.50) OR\n      (history > 542.64 AND channel_phone <= 0.50 AND recency > 3.50) OR\n      (history > 542.64 AND channel_phone > 0.50)",
-        "production_sql": "-- Dialect: PostgreSQL / DuckDB / BigQuery (ANSI SQL)\n-- Params : split='val', unit_cost=0.28 USD, budget_cap=6272.00 USD, eps=0.02\nWITH deduped_units AS (\n  SELECT *,\n    ROW_NUMBER() OVER (\n      PARTITION BY experiment_id, unit_id ORDER BY scored_at DESC\n    ) AS rn\n  FROM target_candidates\n  WHERE split = 'val'\n    AND tau_hat IS NOT NULL\n    AND unit_cost IS NOT NULL\n),\nguarded_candidates AS (\n  SELECT\n    unit_id,\n    tau_hat,\n    unit_cost,\n    GREATEST(0.02, LEAST(0.98, p_treat)) AS p_clamped,\n    (tau_hat - unit_cost) / NULLIF(unit_cost, 0) AS net_roi_ratio,\n    (tau_hat - unit_cost) AS expected_net_value\n  FROM deduped_units\n  WHERE rn = 1\n    AND eligible_flag = 1\n    AND opt_out_flag = 0\n    AND tau_hat > 0.28  /* Hard-block Sleeping Dogs & negative ROI */\n    AND ((history <= 542.64 AND newbie > 0.50 AND history <= 54.13) OR\n      (history > 542.64 AND channel_phone <= 0.50 AND recency <= 3.50) OR\n      (history > 542.64 AND channel_phone <= 0.50 AND recency > 3.50) OR\n      (history > 542.64 AND channel_phone > 0.50))\n),\nranked_spend AS (\n  SELECT *,\n    SUM(unit_cost) OVER (\n      ORDER BY expected_net_value DESC, unit_id ASC\n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS cumulative_spend\n  FROM guarded_candidates\n)\nSELECT unit_id, tau_hat, expected_net_value, net_roi_ratio, cumulative_spend\nFROM ranked_spend\nWHERE cumulative_spend <= 6272.00\nORDER BY expected_net_value DESC, unit_id ASC;",
+        "sql_where_clause": "(history <= 54.13 AND newbie > 0.50) OR\n      (history > 542.64 AND channel_phone <= 0.50 AND recency <= 3.50) OR\n      (history > 542.64 AND channel_phone <= 0.50 AND recency > 3.50) OR\n      (history > 542.64 AND channel_phone > 0.50)",
+        "production_sql": "-- Dialect: PostgreSQL / DuckDB / BigQuery (ANSI SQL)\n-- Params : split='val', unit_cost=0.28 USD, budget_cap=6272.00 USD, eps=0.02\nWITH deduped_units AS (\n  SELECT *,\n    ROW_NUMBER() OVER (\n      PARTITION BY experiment_id, unit_id ORDER BY scored_at DESC\n    ) AS rn\n  FROM target_candidates\n  WHERE split = 'val'\n    AND tau_hat IS NOT NULL\n    AND unit_cost IS NOT NULL\n),\nguarded_candidates AS (\n  SELECT\n    unit_id,\n    tau_hat,\n    unit_cost,\n    GREATEST(0.02, LEAST(0.98, p_treat)) AS p_clamped,\n    (tau_hat - unit_cost) / NULLIF(unit_cost, 0) AS net_roi_ratio,\n    (tau_hat - unit_cost) AS expected_net_value\n  FROM deduped_units\n  WHERE rn = 1\n    AND eligible_flag = 1\n    AND opt_out_flag = 0\n    AND tau_hat > 0.28  /* Hard-block Sleeping Dogs & negative ROI */\n    AND ((history <= 54.13 AND newbie > 0.50) OR\n      (history > 542.64 AND channel_phone <= 0.50 AND recency <= 3.50) OR\n      (history > 542.64 AND channel_phone <= 0.50 AND recency > 3.50) OR\n      (history > 542.64 AND channel_phone > 0.50))\n),\nranked_spend AS (\n  SELECT *,\n    SUM(unit_cost) OVER (\n      ORDER BY expected_net_value DESC, unit_id ASC\n      ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW\n    ) AS cumulative_spend\n  FROM guarded_candidates\n)\nSELECT unit_id, tau_hat, expected_net_value, net_roi_ratio, cumulative_spend\nFROM ranked_spend\nWHERE cumulative_spend <= 6272.00\nORDER BY expected_net_value DESC, unit_id ASC;",
         "rule_lines": [
-          "TREAT IF history <= 542.64 AND newbie > 0.50 AND history <= 54.13  [avg net lift: +$0.09/user, n=6807]",
+          "TREAT IF history <= 54.13 AND newbie > 0.50  [avg net lift: +$0.09/user, n=6807]",
           "TREAT IF history > 542.64 AND channel_phone <= 0.50 AND recency <= 3.50  [avg net lift: +$0.58/user, n=2872]",
           "TREAT IF history > 542.64 AND channel_phone <= 0.50 AND recency > 3.50  [avg net lift: +$0.29/user, n=1939]",
           "TREAT IF history > 542.64 AND channel_phone > 0.50  [avg net lift: +$0.06/user, n=2035]"
@@ -1212,8 +1247,8 @@
         ],
         "runtime_provenance": {
           "evaluation_split": "4-fold stratified out-of-fold (zero train leakage)",
-          "benchmark_seconds": 39.8,
-          "throughput_rows_per_sec": 1608,
+          "benchmark_seconds": 32.38,
+          "throughput_rows_per_sec": 1977,
           "msprt_alpha": 0.05,
           "msprt_looks": 16,
           "msprt_prior_phi": 0.05
@@ -2233,8 +2268,8 @@
         ],
         "runtime_provenance": {
           "evaluation_split": "4-fold stratified out-of-fold (zero train leakage)",
-          "benchmark_seconds": 12.72,
-          "throughput_rows_per_sec": 943,
+          "benchmark_seconds": 9.88,
+          "throughput_rows_per_sec": 1215,
           "msprt_alpha": 0.05,
           "msprt_looks": 16,
           "msprt_prior_phi": 0.05
@@ -2284,8 +2319,8 @@
         "balance": {
           "balanced": true,
           "max_abs_smd": 0.0456,
-          "mean_abs_smd": 0.0183,
-          "ess_ratio": 0.9997,
+          "mean_abs_smd": 0.019,
+          "ess_ratio": 0.9996,
           "overlap_retained_pct": 100.0,
           "items": [
             {
@@ -2294,6 +2329,13 @@
               "mean_treated": 4.1697,
               "smd": -0.0456,
               "abs_smd": 0.0456
+            },
+            {
+              "feature": "f6",
+              "mean_control": -3.9992,
+              "mean_treated": -4.1786,
+              "smd": -0.0397,
+              "abs_smd": 0.0397
             },
             {
               "feature": "f1",
@@ -2310,11 +2352,46 @@
               "abs_smd": 0.0242
             },
             {
+              "feature": "f8",
+              "mean_control": 3.9347,
+              "mean_treated": 3.9333,
+              "smd": -0.0241,
+              "abs_smd": 0.0241
+            },
+            {
+              "feature": "f9",
+              "mean_control": 15.935,
+              "mean_treated": 16.0415,
+              "smd": 0.0153,
+              "abs_smd": 0.0153
+            },
+            {
+              "feature": "f11",
+              "mean_control": -0.1712,
+              "mean_treated": -0.1709,
+              "smd": 0.0153,
+              "abs_smd": 0.0153
+            },
+            {
+              "feature": "f7",
+              "mean_control": 5.0869,
+              "mean_treated": 5.104,
+              "smd": 0.0143,
+              "abs_smd": 0.0143
+            },
+            {
               "feature": "f0",
               "mean_control": 19.6714,
               "mean_treated": 19.6097,
               "smd": -0.0115,
               "abs_smd": 0.0115
+            },
+            {
+              "feature": "f10",
+              "mean_control": 5.3322,
+              "mean_treated": 5.3337,
+              "smd": 0.0093,
+              "abs_smd": 0.0093
             },
             {
               "feature": "f2",
@@ -2377,20 +2454,20 @@
             {
               "bin_label": "0.7\u20130.8",
               "midpoint": 0.75,
-              "control_pct": 0.0,
-              "treated_pct": 0.0
+              "control_pct": 0.07,
+              "treated_pct": 0.06
             },
             {
               "bin_label": "0.8\u20130.9",
               "midpoint": 0.85,
-              "control_pct": 99.96,
-              "treated_pct": 99.93
+              "control_pct": 99.88,
+              "treated_pct": 99.86
             },
             {
               "bin_label": "0.9\u20131.0",
               "midpoint": 0.95,
-              "control_pct": 0.04,
-              "treated_pct": 0.07
+              "control_pct": 0.05,
+              "treated_pct": 0.08
             }
           ]
         },
@@ -2420,14 +2497,14 @@
         },
         "cupac": {
           "method": "cupac",
-          "ate": 0.08445,
-          "se": 0.013774,
-          "ci_low": 0.057451,
-          "ci_high": 0.111448,
-          "p_value": 8.823165617572867e-10,
+          "ate": 0.078473,
+          "se": 0.013079,
+          "ci_low": 0.052837,
+          "ci_high": 0.104109,
+          "p_value": 1.9940927316966865e-09,
           "raw_se": 0.0157,
-          "variance_reduction_pct": 23.02,
-          "sample_size_savings_pct": 23.02,
+          "variance_reduction_pct": 30.6,
+          "sample_size_savings_pct": 30.6,
           "significant": true
         },
         "sequential": {
@@ -2444,7 +2521,7 @@
           "ci_high": 0.169498,
           "significant": true
         },
-        "recommended_daily_days_saved_pct": 23.02
+        "recommended_daily_days_saved_pct": 30.6
       },
       "corrupted_srm_demo": {
         "corrupted_slice_col": "traffic_segment",
@@ -3277,8 +3354,8 @@
         ],
         "runtime_provenance": {
           "evaluation_split": "3-fold stratified out-of-fold (zero train leakage)",
-          "benchmark_seconds": 89.57,
-          "throughput_rows_per_sec": 2010,
+          "benchmark_seconds": 71.71,
+          "throughput_rows_per_sec": 2510,
           "msprt_alpha": 0.05,
           "msprt_looks": 16,
           "msprt_prior_phi": 0.05

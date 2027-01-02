@@ -94,7 +94,8 @@ def _build_corrupted_srm_demo(
         )
         if not report.passed and report.failing_slices:
             break
-    assert report is not None
+    if report is None:
+        raise RuntimeError("SRM corrupted slice demo failed to produce a report.")
     return {
         "corrupted_slice_col": slice_col,
         "corrupted_slice_val": target_val,
@@ -129,7 +130,8 @@ def _build_aa_peeking_trajectory(
             p.msprt_significant for p in traj.points
         ):
             return traj.model_dump()
-    assert fallback_traj is not None
+    if fallback_traj is None:
+        raise RuntimeError("A/A peeking simulation failed to generate any checkpoints.")
     return fallback_traj.model_dump()
 
 
@@ -218,7 +220,7 @@ def evaluate_dataset_snapshot(
         outcome_col="_scaled_y",
         treatment_col=treatment_col,
         pre_outcome_col=pre_outcome_col,
-        feature_cols=feature_cols[:6],
+        feature_cols=feature_cols,
         slice_cols=[slice_col] if (slice_col and slice_col in df.columns) else (),
         expected_ratios=expected_ratios,
     )

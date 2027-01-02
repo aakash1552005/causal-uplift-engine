@@ -1,8 +1,10 @@
 'use client'
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState, useSyncExternalStore } from 'react'
 import { AlertTriangle, CheckCircle2, Info, ShieldCheck, Upload } from 'lucide-react'
 import type { DatasetSnapshot, ExperimentReport, RuntimeProvenance } from '@/types/snapshots'
+
+const emptySubscribe = () => () => {}
 
 interface TrustLabViewProps {
   dataset: DatasetSnapshot
@@ -13,7 +15,11 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
   const [baselineStd, setBaselineStd] = useState(0.5)
   const [mde, setMde] = useState(0.03)
   const [hoveredPeekIdx, setHoveredPeekIdx] = useState<number | null>(null)
-  const [isLocalHost, setIsLocalHost] = useState(false)
+  const isLocalHost = useSyncExternalStore(
+    emptySubscribe,
+    () => ['localhost', '127.0.0.1'].includes(window.location.hostname),
+    () => false
+  )
 
   const [prevDatasetId, setPrevDatasetId] = useState<string>(dataset.dataset_id)
   if (dataset.dataset_id !== prevDatasetId) {
@@ -25,12 +31,6 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
   const [uploading, setUploading] = useState(false)
   const [uploadResult, setUploadResult] = useState<ExperimentReport | null>(null)
   const [uploadError, setUploadError] = useState<string | null>(null)
-
-  useEffect(() => {
-    if (typeof window !== 'undefined') {
-      setIsLocalHost(['localhost', '127.0.0.1'].includes(window.location.hostname))
-    }
-  }, [])
 
   const activeSrm =
     simulateBug && dataset.corrupted_srm_demo
@@ -45,10 +45,9 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
     return Math.ceil((2 * (zAlpha + zBeta) ** 2 * safeStd ** 2) / safeMde ** 2)
   }, [baselineStd, mde])
 
-  const cupacSavingsPct = dataset.experiment.cupac.sample_size_savings_pct
+  const cupacSavingsPct = Math.max(0, dataset.experiment.cupac.sample_size_savings_pct)
   const hasMeaningfulCupac = cupacSavingsPct >= 5
-  const effectiveSavingsPct = hasMeaningfulCupac ? cupacSavingsPct : 25.0
-  const cupacSavedPerArm = Math.max(1, Math.round(requiredPerArm * (1 - effectiveSavingsPct / 100)))
+  const cupacSavedPerArm = Math.max(1, Math.round(requiredPerArm * (1 - cupacSavingsPct / 100)))
   const samplesSaved = Math.max(0, requiredPerArm - cupacSavedPerArm)
 
   const handleCsvUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -629,16 +628,29 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
                     {requiredPerArm.toLocaleString()}
                   </div>
                 </div>
-                <div className="rounded border border-atelier-gold bg-atelier-card p-3">
+                <div
+                  className={`rounded border bg-atelier-card p-3 ${
+                    hasMeaningfulCupac ? 'border-atelier-gold' : 'border-atelier-border'
+                  }`}
+                >
                   <div className="text-atelier-slate">
-                    With CUPAC ({effectiveSavingsPct.toFixed(0)}%)
+                    With CUPAC ({cupacSavingsPct.toFixed(1)}%)
                   </div>
-                  <div className="mt-1 text-lg font-semibold text-atelier-emerald">
+                  <div
+                    className={`mt-1 text-lg font-semibold ${
+                      hasMeaningfulCupac ? 'text-atelier-emerald' : 'text-atelier-obsidian'
+                    }`}
+                  >
                     {cupacSavedPerArm.toLocaleString()}
                   </div>
-                  <div className="text-[10px] text-atelier-emerald">
-                    -{samplesSaved.toLocaleString()} users/arm saved
-                    {!hasMeaningfulCupac && ' (benchmark)'}
+                  <div
+                    className={`text-[10px] ${
+                      hasMeaningfulCupac ? 'text-atelier-emerald' : 'text-atelier-slate'
+                    }`}
+                  >
+                    {hasMeaningfulCupac
+                      ? `-${samplesSaved.toLocaleString()} users/arm saved`
+                      : `-${samplesSaved.toLocaleString()} users/arm (minimal pre-history)`}
                   </div>
                 </div>
               </div>
