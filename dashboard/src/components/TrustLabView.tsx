@@ -365,7 +365,7 @@ export function TrustLabView({ dataset }: TrustLabViewProps) {
           <p className="mt-3 text-xs text-atelier-slate">
             {hasMeaningfulCupac
               ? `Out-of-fold CUPAC cuts required sample size by ${cupacSavingsPct.toFixed(1)}%—reaching the same statistical certainty weeks sooner.`
-              : 'This dataset logs only one past spend figure (0.1% variance drop). Switch to Retention Sim (-25%) or Criteo (-23%) to see full ML noise removal.'}
+              : `This dataset logs limited pre-experiment history (${cupacSavingsPct.toFixed(1)}% variance drop). Switch to Retention Sim (-25.0%) or Criteo (-30.6%) to see full ML noise removal.`}
           </p>
         </div>
       </div>
